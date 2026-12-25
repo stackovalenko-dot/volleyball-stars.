@@ -2,144 +2,61 @@
 <html lang="uk">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101a35">
 <title>Volleyball Stars</title>
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box;touch-action:none}
-body{margin:0;background:linear-gradient(#101c3a,#182b55);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;display:flex;justify-content:center;min-height:100vh}
-.app{width:min(100%,760px);padding:14px;display:flex;flex-direction:column;gap:12px}
-header{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:clamp(22px,5vw,32px);margin:0;letter-spacing:.5px}
-.sub{color:#b9c9ed;font-size:12px}
-.score{display:flex;gap:10px;align-items:center;font-size:25px;font-weight:900;background:#ffffff14;border:1px solid #ffffff25;padding:7px 15px;border-radius:14px}
-.score span:first-child{color:#74e4ff}.score span:last-child{color:#ffd36e}
-.game{position:relative;border:2px solid #ffffff30;border-radius:20px;overflow:hidden;box-shadow:0 16px 40px #0005;background:#75c9ee}
-canvas{display:block;width:100%;height:auto;aspect-ratio:3 / 4}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#08152dbb;padding:24px;text-align:center}
-.panel{background:#14284bea;border:1px solid #ffffff35;border-radius:20px;padding:22px;max-width:330px;width:100%}
-.panel h2{margin:0 0 8px;font-size:26px}.panel p{color:#d1def8;line-height:1.4;margin:0 0 16px}
-button{border:0;border-radius:14px;background:#48d2ef;color:#08203b;font-weight:900;font-size:16px;padding:13px 18px;cursor:pointer}
-.menu-buttons{display:grid;gap:10px}
-.skin-list{display:grid;grid-template-columns:1fr;gap:9px}
-.skin-choice{display:flex;align-items:center;justify-content:space-between;background:#ffffff18;color:#fff;border:1px solid #ffffff45}
-.skin-choice.selected{outline:3px solid #48d2ef}
-.skin-dot{display:inline-block;width:23px;height:23px;border-radius:50%;border:2px solid #ffffffaa;vertical-align:middle;margin-right:9px}
-.back-btn{margin-top:12px;background:#ffffff25;color:white;width:100%}
-.controls{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:10px}
-.ctrl{min-height:58px;background:#ffffff17;border:1px solid #ffffff35;color:white;font-size:15px;box-shadow:inset 0 -4px #0002}
-.ctrl:active,.ctrl.down{background:#48d2ef;color:#08203b;transform:translateY(2px)}
-.tip{text-align:center;color:#b9c9ed;font-size:12px;line-height:1.4}
+:root{color-scheme:dark}*{box-sizing:border-box;touch-action:manipulation}html,body{margin:0;min-height:100%;background:#101a35;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{min-height:100svh;display:grid;place-items:center;overflow:hidden}.app{width:min(100vw,1100px);padding:10px;display:grid;gap:8px}.top{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{font-weight:950;font-size:clamp(16px,3vw,25px);letter-spacing:.3px}.meta{font-size:11px;color:#a9bde8}.scorebox{display:flex;align-items:center;gap:12px;background:#ffffff14;border:1px solid #ffffff24;border-radius:14px;padding:6px 14px;font-size:clamp(18px,3.5vw,28px);font-weight:900}.scorebox .me{color:#7de7ff}.scorebox .cpu{color:#ffd276}.round{font-size:12px;color:#c6d4f4;text-align:center}.game{position:relative;border:2px solid #ffffff30;border-radius:16px;overflow:hidden;background:#7bc9eb;box-shadow:0 12px 40px #0006}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}.controls{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px}.ctrl,.action{border:1px solid #ffffff35;border-radius:12px;padding:11px 8px;background:#ffffff16;color:white;font-weight:850;font-size:clamp(12px,2vw,16px);min-height:44px}.ctrl:active,.ctrl.down{background:#58d7f0;color:#09213d}.hint{text-align:center;font-size:11px;color:#9fb3df}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#08152dbb;text-align:center;overflow:auto}.panel{width:min(94%,430px);max-height:96%;overflow:auto;background:#14284bf2;border:1px solid #ffffff3b;border-radius:18px;padding:clamp(12px,3vw,22px);box-shadow:0 12px 35px #0006}.panel h2{font-size:clamp(18px,3vw,27px);margin:0 0 6px}.panel p{font-size:clamp(11px,1.7vw,14px);color:#d1def8;margin:0 0 12px;line-height:1.35}.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.action{background:#48d2ef;color:#08203b;border:0;padding:10px 16px}.secondary{background:#ffffff20;color:white;border:1px solid #ffffff30}.editor{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left}.editor label{font-size:11px;color:#c7d7f5;display:grid;gap:3px}.editor select{width:100%;background:#263c65;color:#fff;border:1px solid #ffffff35;border-radius:8px;padding:7px;font-size:12px}.rotate{display:none;position:fixed;inset:0;background:#101a35;z-index:5;align-items:center;justify-content:center;text-align:center;padding:30px;font-weight:800;font-size:20px}@media(orientation:portrait) and (max-width:800px){.rotate{display:flex}.app{visibility:hidden}}@media(min-aspect-ratio:17/9){.app{width:min(100vw,1200px)}}@media(max-height:420px){.app{padding:5px;gap:4px}.controls{gap:5px}.ctrl{min-height:34px;padding:5px}.hint{display:none}.top{min-height:30px}}
 </style>
 </head>
 <body>
-<div class="app">
-<header><div><h1>🏐 Volleyball Stars</h1><div class="sub">ARCADE MINI GAME • 1 PLAYER</div></div><div class="score"><span id="you">0</span><span>:</span><span id="cpu">0</span></div></header>
-<div class="game">
-<canvas id="court" width="600" height="800" aria-label="Волейбольне поле"></canvas>
-<div class="overlay" id="overlay"><div class="panel"><h2>Готовий до матчу?</h2><p>Рухайся, стрибай і бий по м'ячу. Грай до 5 очок!</p><div class="menu-buttons"><button id="start">ПОЧАТИ ГРУ</button><button id="skins">🏐 М'ЯЧІ</button></div></div></div>
-</div>
-<div class="controls">
-<button class="ctrl" id="left">◀ ЛІВОРУЧ</button>
-<button class="ctrl" id="right">ПРАВОРУЧ ▶</button>
-<button class="ctrl" id="jump">⬆ СТРИБОК / УДАР</button>
-</div>
-<div class="tip">Керування: кнопки або клавіатура ← → та пробіл.<br>Порада: підстрибни поруч із м'ячем, щоб перекинути його через сітку.</div>
-</div>
+<div class="rotate">↻<br>Поверни телефон горизонтально, щоб грати</div>
+<main class="app">
+<header class="top"><div><div class="brand">🏐 VOLLEYBALL STARS</div><div class="meta">АРКАДНА ВОЛЕЙБОЛЬНА ГРА</div></div><div class="scorebox"><span class="me" id="you">0</span><span>:</span><span class="cpu" id="cpu">0</span></div><div class="round" id="round">МАТЧ 1 / 10</div></header>
+<section class="game"><canvas id="court" width="960" height="540" aria-label="Волейбольне поле"></canvas><div class="overlay" id="overlay"><div class="panel"><h2>Готовий до гри?</h2><p>10 матчів, суперник із комп'ютера та власний стиль гравця. Перший до 5 очок виграє матч.</p><div class="actions"><button class="action" id="start">ПОЧАТИ ГРУ</button><button class="action secondary" id="custom">МІЙ ГРАВЕЦЬ</button><button class="action secondary" id="balls">М'ЯЧІ</button></div></div></div></section>
+<div class="controls"><button class="ctrl" id="left">◀ ЛІВОРУЧ</button><button class="ctrl" id="right">ПРАВОРУЧ ▶</button><button class="ctrl" id="jump">⬆ СТРИБОК / УДАР</button></div>
+<div class="hint">Кнопки або клавіатура ← → та пробіл. Підстрибни біля м'яча, щоб атакувати!</div>
+</main>
 <script>
-const c=document.getElementById('court'),ctx=c.getContext('2d');
-const overlay=document.getElementById('overlay'),youEl=document.getElementById('you'),cpuEl=document.getElementById('cpu');
-const W=600,H=800,ground=690,netX=300;
-const ballSkins=[{name:'Червоний',color:'#e53935'},{name:'Фіолетовий',color:'#8e44ad'},{name:'Чорний',color:'#20242c'}];
-let ballColor=localStorage.getItem('volleyballStarsBallSkin')||ballSkins[0].color;
-if(!ballSkins.some(s=>s.color===ballColor))ballColor=ballSkins[0].color;
-let running=false,score=[0,0],keys={left:false,right:false},last=0,serve=0;
-const player={x:145,y:ground,r:31,vy:0,dir:1,jump:false};
-const bot={x:455,y:ground,r:31,vy:0};
-const ball={x:170,y:470,vx:4,vy:-2,r:17};
-function showHome(){
- overlay.style.display='flex';
- overlay.innerHTML=`<div class="panel"><h2>Готовий до матчу?</h2><p>Рухайся, стрибай і бий по м'ячу. Грай до 5 очок!</p><div class="menu-buttons"><button id="start">ПОЧАТИ ГРУ</button><button id="skins">🏐 М'ЯЧІ</button></div></div>`;
- document.getElementById('start').onclick=newGame;
- document.getElementById('skins').onclick=showSkins;
-}
-function showSkins(){
- overlay.style.display='flex';
- const choices=ballSkins.map(s=>`<button class="skin-choice ${s.color===ballColor?'selected':''}" data-color="${s.color}"><span><i class="skin-dot" style="background:${s.color}"></i>${s.name}</span><span>${s.color===ballColor?'✓':'ВИБРАТИ'}</span></button>`).join('');
- overlay.innerHTML=`<div class="panel"><h2>Обери м'яч</h2><p>Усі м'ячі безплатні!</p><div class="skin-list">${choices}</div><button class="back-btn" id="back">НАЗАД</button></div>`;
- overlay.querySelectorAll('.skin-choice').forEach(btn=>btn.onclick=()=>{
-   ballColor=btn.dataset.color;
-   localStorage.setItem('volleyballStarsBallSkin',ballColor);
-   showSkins();
-   draw();
- });
- document.getElementById('back').onclick=showHome;
-}
-function resetBall(toRight){ball.x=toRight?160:440;ball.y=420;ball.vx=toRight?4:-4;ball.vy=-3;player.x=145;bot.x=455;}
-function draw(){
- ctx.clearRect(0,0,W,H);
- let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#65c9f1');sky.addColorStop(.65,'#b6ecf5');sky.addColorStop(1,'#f8d99b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- ctx.fillStyle='#fff7c7';ctx.beginPath();ctx.arc(500,105,48,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#ffffff90';[[95,120],[210,185],[405,225]].forEach(([x,y])=>{ctx.beginPath();ctx.arc(x,y,24,0,Math.PI*2);ctx.arc(x+25,y-9,30,0,Math.PI*2);ctx.arc(x+52,y,22,0,Math.PI*2);ctx.fill()});
- ctx.fillStyle='#e8a75f';ctx.fillRect(0,ground,W,H-ground);
- ctx.fillStyle='#d98d48';ctx.fillRect(0,ground+22,W,H-ground-22);
- ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.strokeRect(18,ground+4,W-36,95);
- ctx.beginPath();ctx.moveTo(netX,ground);ctx.lineTo(netX,ground+99);ctx.stroke();
- ctx.fillStyle='#f7f7f7';ctx.fillRect(netX-5,360,10,ground-360);
- ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(netX-13,355,26,ground-355);
- ctx.strokeStyle='#dce8ed';ctx.lineWidth=1;
- for(let y=370;y<ground;y+=18){ctx.beginPath();ctx.moveTo(netX-12,y);ctx.lineTo(netX+12,y);ctx.stroke()}
- for(let x=netX-12;x<=netX+12;x+=8){ctx.beginPath();ctx.moveTo(x,360);ctx.lineTo(x,ground);ctx.stroke()}
- drawPlayer(player.x,player.y,'#1769d2','#ffcf9e',false);
- drawPlayer(bot.x,bot.y,'#e94f68','#ffd4ae',true);
- ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate((performance.now()/180)%6.28);
- ctx.fillStyle=ballColor;ctx.beginPath();ctx.arc(0,0,ball.r,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='#ffffffcc';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,12,-1.2,1.2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,12,1.9,4.3);ctx.stroke();ctx.restore();
-}
-function drawPlayer(x,y,shirt,skin,isBot){
- ctx.save();ctx.translate(x,y);
- ctx.strokeStyle='#19304f';ctx.lineWidth=12;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(-9,-5);ctx.lineTo(-16,18);ctx.moveTo(9,-5);ctx.lineTo(16,18);ctx.stroke();
- ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-23,-62,46,58,12);ctx.fill();
- ctx.strokeStyle=skin;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(-19,-52);ctx.lineTo(-34,-30);ctx.moveTo(19,-52);ctx.lineTo(34,-30);ctx.stroke();
- ctx.fillStyle=skin;ctx.beginPath();ctx.arc(0,-79,19,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#342b39';ctx.beginPath();ctx.arc(0,-88,19,Math.PI,Math.PI*2);ctx.fill();
- ctx.fillStyle='#243047';ctx.beginPath();ctx.arc(isBot?-7:7,-80,2.5,0,Math.PI*2);ctx.fill();
- ctx.restore();
-}
-function point(who){
- score[who]++;youEl.textContent=score[0];cpuEl.textContent=score[1];
- if(score[who]>=5){running=false;overlay.style.display='flex';overlay.innerHTML=`<div class="panel"><h2>${who===0?'🏆 Ти переміг!':'Матч завершено'}</h2><p>Рахунок ${score[0]} : ${score[1]}. Зіграємо ще раз?</p><button id="again">ЩЕ РАЗ</button></div>`;document.getElementById('again').onclick=newGame;return}
- resetBall(who===0);
-}
-function newGame(){score=[0,0];youEl.textContent='0';cpuEl.textContent='0';resetBall(true);overlay.style.display='none';running=true;last=performance.now();requestAnimationFrame(loop)}
-function loop(t){
- if(!running)return;
- const dt=Math.min((t-last)/16.67,2);last=t;
- if(keys.left)player.x-=5*dt;if(keys.right)player.x+=5*dt;
- player.x=Math.max(35,Math.min(275,player.x));
- if(player.vy!==0||player.y<ground){player.y+=player.vy*dt;player.vy+=.65*dt;if(player.y>=ground){player.y=ground;player.vy=0;player.jump=false}}
- const target=Math.max(330,Math.min(565,ball.x+12));
- bot.x+=(target-bot.x)*.045*dt;
- ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vy+=.22*dt;
- const d=Math.hypot(ball.x-player.x,ball.y-(player.y-48));
- if(d<67&&player.jump&&ball.x<netX+8){ball.vx=7.2;ball.vy=-8.5;player.jump=false}
- if(d<43&&ball.x<netX){ball.vx=Math.abs(ball.vx)+1;ball.vy=-6}
- const db=Math.hypot(ball.x-bot.x,ball.y-(bot.y-48));
- if(db<43&&ball.x>netX){ball.vx=-6.5;ball.vy=-7}
- if(ball.x<ball.r||ball.x>W-ball.r){ball.vx*=-1;ball.x=Math.max(ball.r,Math.min(W-ball.r,ball.x))}
- if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy)}
- if(ball.y+ball.r>=ground){point(ball.x<netX?1:0)}
- draw();if(running)requestAnimationFrame(loop);
-}
-function jump(){if(!running)return;if(player.y>=ground-1){player.vy=-13;player.jump=true}}
-document.getElementById('start').onclick=newGame;
-document.getElementById('skins').onclick=showSkins;
-function bind(id,key){const el=document.getElementById(id);const down=e=>{e.preventDefault();keys[key]=true;el.classList.add('down')};const up=e=>{e.preventDefault();keys[key]=false;el.classList.remove('down')};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up))}
-bind('left','left');bind('right','right');
-const j=document.getElementById('jump');j.addEventListener('pointerdown',e=>{e.preventDefault();jump();j.classList.add('down')});['pointerup','pointercancel','pointerleave'].forEach(ev=>j.addEventListener(ev,()=>j.classList.remove('down')));
-window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;if(e.code==='Space')jump()});
-window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});
-draw();
+'use strict';
+const canvas=document.getElementById('court'),ctx=canvas.getContext('2d'),W=960,H=540,FLOOR=458,NET=480,NETTOP=265;
+const overlay=document.getElementById('overlay'),youEl=document.getElementById('you'),cpuEl=document.getElementById('cpu'),roundEl=document.getElementById('round');
+const ballOptions=[['Класичний','#f4f7ff'],['Червоний','#e53935'],['Фіолетовий','#8e44ad'],['Чорний','#20242c']];
+let ballColor=localStorage.getItem('volleyballStarsBallSkin')||'#f4f7ff';if(!ballOptions.some(x=>x[1]===ballColor))ballColor='#f4f7ff';
+const defaults={skin:'#eeb98f',hair:'#392b27',shirt:'#1769d2',pants:'#243047',shoes:'#f4f4f4',style:'short'};
+let look={...defaults};try{look={...defaults,...JSON.parse(localStorage.getItem('vsPlayerLook')||'{}')}}catch(e){}
+const keys={left:false,right:false};let running=false,last=0,points=[0,0],wins=[0,0],match=1,matchOver=false;
+const player={x:205,y:FLOOR,vy:0,face:1,jump:false,cool:0},bot={x:755,y:FLOOR,vy:0,jump:false,cool:0};
+const ball={x:260,y:300,vx:4.2,vy:-2,r:15};
+function home(){overlay.style.display='flex';overlay.innerHTML='<div class="panel"><h2>🏐 Volleyball Stars</h2><p>Пройди серію з 10 матчів! Кожен матч — до 5 очок.</p><div class="actions"><button class="action" id="start">ПОЧАТИ ГРУ</button><button class="action secondary" id="custom">МІЙ ГРАВЕЦЬ</button><button class="action secondary" id="balls">М\'ЯЧІ</button></div></div>';document.getElementById('start').onclick=startSeries;document.getElementById('custom').onclick=editor;document.getElementById('balls').onclick=ballsMenu}
+function editor(){overlay.style.display='flex';const fields=[['skin','Колір шкіри',['#eeb98f','#9b6346','#f4d0ae','#6d4635']],['hair','Колір волосся',['#392b27','#171717','#d6a344','#b64c35','#e8e8e8']],['shirt','Футболка',['#1769d2','#e94f68','#28a879','#8e44ad','#f1a72c']],['pants','Штани',['#243047','#202020','#1769d2','#8e44ad','#e94f68']],['shoes','Взуття',['#f4f4f4','#f1c40f','#202020','#e94f68']],['style','Зачіска',['short','spiky','long']]];
+const opts=fields.map(([key,label,vals])=>'<label>'+label+'<select data-key="'+key+'">'+vals.map(v=>'<option value="'+v+'" '+(look[key]===v?'selected':'')+'>'+({short:'Коротка',spiky:'Їжачок',long:'Довга'}[v]||v)+'</option>').join('')+'</select></label>').join('');
+overlay.innerHTML='<div class="panel"><h2>Мій гравець</h2><p>Налаштуй кольори та зачіску. Вибір збережеться автоматично.</p><div class="editor">'+opts+'</div><div class="actions" style="margin-top:12px"><button class="action" id="saveLook">ЗБЕРЕГТИ</button><button class="action secondary" id="back">НАЗАД</button></div></div>';
+overlay.querySelectorAll('select').forEach(s=>s.onchange=()=>{look[s.dataset.key]=s.value;draw()});document.getElementById('saveLook').onclick=()=>{localStorage.setItem('vsPlayerLook',JSON.stringify(look));home()};document.getElementById('back').onclick=home;draw()}
+function ballsMenu(){overlay.style.display='flex';overlay.innerHTML='<div class="panel"><h2>Обери м’яч</h2><p>Усі варіанти доступні безплатно.</p><div class="actions">'+ballOptions.map(([n,col])=>'<button class="action secondary" data-ball="'+col+'" style="border:2px solid '+(col===ballColor?'#48d2ef':'#ffffff25')+'">'+n+'</button>').join('')+'</div><div class="actions" style="margin-top:12px"><button class="action secondary" id="back">НАЗАД</button></div></div>';overlay.querySelectorAll('[data-ball]').forEach(b=>b.onclick=()=>{ballColor=b.dataset.ball;localStorage.setItem('volleyballStarsBallSkin',ballColor);ballsMenu();draw()});document.getElementById('back').onclick=home}
+function updateScore(){youEl.textContent=points[0];cpuEl.textContent=points[1];roundEl.textContent='МАТЧ '+match+' / 10'}
+function resetBall(toRight){ball.x=toRight?245:715;ball.y=300;ball.vx=toRight?4.5:-4.5;ball.vy=-3;player.x=205;bot.x=755;player.y=bot.y=FLOOR;player.vy=bot.vy=0;player.jump=bot.jump=false}
+function startSeries(){points=[0,0];wins=[0,0];match=1;updateScore();resetBall(true);overlay.style.display='none';running=true;matchOver=false;last=performance.now();requestAnimationFrame(loop)}
+function finishMatch(winner){running=false;wins[winner]++;const won=winner===0;overlay.style.display='flex';overlay.innerHTML='<div class="panel"><h2>'+(won?'🏆 Матч за тобою!':'Матч виграв суперник')+'</h2><p>Рахунок: '+points[0]+' : '+points[1]+'<br>Перемог у серії — ти: '+wins[0]+' · суперник: '+wins[1]+'</p><div class="actions"><button class="action" id="next">'+(match===10?'ПІДСУМОК':'НАСТУПНИЙ МАТЧ')+'</button><button class="action secondary" id="home">МЕНЮ</button></div></div>';document.getElementById('next').onclick=()=>{if(match===10){seriesSummary();return}match++;points=[0,0];updateScore();resetBall(match%2===1);overlay.style.display='none';running=true;last=performance.now();requestAnimationFrame(loop)};document.getElementById('home').onclick=home}
+function seriesSummary(){overlay.innerHTML='<div class="panel"><h2>🏆 Серію завершено!</h2><p>Результат після 10 матчів:<br>Твої перемоги: '+wins[0]+' · Перемоги суперника: '+wins[1]+'</p><div class="actions"><button class="action" id="again">НОВА СЕРІЯ</button><button class="action secondary" id="home">МЕНЮ</button></div></div>';document.getElementById('again').onclick=startSeries;document.getElementById('home').onclick=home}
+function point(who){points[who]++;updateScore();if(points[who]>=5){finishMatch(who);return}resetBall(who===0)}
+function jump(p){if(!running)return;if(p.y>=FLOOR-1){p.vy=-13.5;p.jump=true}}
+function drawCourt(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#55bde9');g.addColorStop(.7,'#b9e8ee');g.addColorStop(1,'#f5d49a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff5c2';ctx.beginPath();ctx.arc(820,85,38,0,7);ctx.fill();ctx.fillStyle='#ffffff88';for(const [x,y] of [[130,95],[350,145],[700,170]]){ctx.beginPath();ctx.arc(x,y,20,0,7);ctx.arc(x+25,y-8,26,0,7);ctx.arc(x+51,y,19,0,7);ctx.fill()}ctx.fillStyle='#e9a65f';ctx.fillRect(0,FLOOR,W,H-FLOOR);ctx.fillStyle='#d58a48';ctx.fillRect(0,FLOOR+18,W,H-FLOOR-18);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(22,FLOOR+4,W-44,65);ctx.beginPath();ctx.moveTo(22,FLOOR+4);ctx.lineTo(22,FLOOR+69);ctx.moveTo(W-22,FLOOR+4);ctx.lineTo(W-22,FLOOR+69);ctx.stroke();ctx.fillStyle='#f7f7f7';ctx.fillRect(NET-5,NETTOP,10,FLOOR-NETTOP);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(NET-9,NETTOP,18,FLOOR-NETTOP);ctx.strokeStyle='#d8e6eb';ctx.lineWidth=1;for(let y=NETTOP+8;y<FLOOR;y+=13){ctx.beginPath();ctx.moveTo(NET-8,y);ctx.lineTo(NET+8,y);ctx.stroke()}for(let x=NET-8;x<=NET+8;x+=8){ctx.beginPath();ctx.moveTo(x,NETTOP);ctx.lineTo(x,FLOOR);ctx.stroke()}}
+function drawPlayer(p,isBot){ctx.save();ctx.translate(p.x,p.y);if(isBot)ctx.scale(-1,1);let shirt=isBot?'#e94f68':look.shirt,skin=isBot?'#dca77e':look.skin,pants=isBot?'#26364f':look.pants,shoes=isBot?'#f7f7f7':look.shoes,hair=isBot?'#282333':look.hair;ctx.globalAlpha=.22;ctx.fillStyle='#15243b';ctx.beginPath();ctx.ellipse(0,0,29,7,0,0,7);ctx.fill();ctx.globalAlpha=1;let lift=FLOOR-p.y;ctx.strokeStyle=pants;ctx.lineWidth=12;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-9,-28);ctx.lineTo(-14,-8);ctx.moveTo(9,-28);ctx.lineTo(14,-8);ctx.stroke();ctx.strokeStyle=shoes;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-14,-8);ctx.lineTo(-23,-5);ctx.moveTo(14,-8);ctx.lineTo(23,-5);ctx.stroke();ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-23,-70,46,48,11);ctx.fill();ctx.fillStyle='#ffffffaa';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(isBot?'CPU':'7',0,-41);ctx.strokeStyle=skin;ctx.lineWidth=10;ctx.beginPath();let arm=p.jump?-88:-53;ctx.moveTo(-19,-62);ctx.lineTo(-30,arm);ctx.moveTo(19,-62);ctx.lineTo(30,arm);ctx.stroke();ctx.fillStyle=skin;ctx.beginPath();ctx.arc(0,-88,18,0,7);ctx.fill();ctx.fillStyle=hair;if(!isBot&&look.style==='long'){ctx.beginPath();ctx.arc(0,-91,20,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-19,-94,7,28);ctx.fillRect(12,-94,7,28)}else{ctx.beginPath();ctx.arc(0,-93,19,Math.PI,Math.PI*2);ctx.fill();if(!isBot&&look.style==='spiky'){for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(i*6,-103);ctx.lineTo(i*6+3,-115);ctx.lineTo(i*6+8,-102);ctx.fill()}}}ctx.fillStyle='#202b3e';ctx.beginPath();ctx.arc(-6,-88,2,0,7);ctx.arc(6,-88,2,0,7);ctx.fill();ctx.restore()}
+function drawBall(){ctx.save();ctx.translate(ball.x,ball.y);ctx.rotate(performance.now()/170);ctx.fillStyle=ballColor;ctx.beginPath();ctx.arc(0,0,ball.r,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,11,-1.2,1.2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,11,1.9,4.3);ctx.stroke();ctx.restore()}
+function draw(){drawCourt();drawPlayer(player,false);drawPlayer(bot,true);drawBall()}
+function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;if(keys.left)player.x-=5.2*dt;if(keys.right)player.x+=5.2*dt;player.x=Math.max(45,Math.min(430,player.x));for(const p of [player,bot]){if(p.y<FLOOR||p.vy!==0){p.y+=p.vy*dt;p.vy+=.62*dt;if(p.y>=FLOOR){p.y=FLOOR;p.vy=0;p.jump=false}}if(p.cool>0)p.cool-=dt}
+let target=Math.max(530,Math.min(910,ball.x+25));bot.x+=(target-bot.x)*.055*dt;if(ball.x>NET&&Math.abs(ball.x-bot.x)<115&&ball.y>220&&bot.y>=FLOOR-1&&bot.cool<=0&&Math.random()<.045*dt){bot.vy=-11;bot.jump=true;bot.cool=24}
+ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vy+=.24*dt;
+let pd=Math.hypot(ball.x-player.x,ball.y-(player.y-53));if(pd<54&&player.cool<=0){if(player.jump||ball.y>FLOOR-100){ball.vx=7.8;ball.vy=-9.2;player.cool=13;player.jump=false}}
+let bd=Math.hypot(ball.x-bot.x,ball.y-(bot.y-53));if(bd<53&&bot.cool<=0){ball.vx=-7.1;ball.vy=-8.2;bot.cool=18;bot.jump=false}
+if(Math.abs(ball.x-NET)<ball.r+7&&ball.y>NETTOP-4){ball.vx=ball.x<NET?-Math.abs(ball.vx)*.8:Math.abs(ball.vx)*.8;ball.x=ball.x<NET?NET-ball.r-8:NET+ball.r+8}
+if(ball.x<ball.r||ball.x>W-ball.r){ball.vx*=-1;ball.x=Math.max(ball.r,Math.min(W-ball.r,ball.x))}
+if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy)*.75}
+if(ball.y+ball.r>=FLOOR){point(ball.x<NET?1:0)}
+draw();if(running)requestAnimationFrame(loop)}
+function bind(id,key){const el=document.getElementById(id),down=e=>{e.preventDefault();keys[key]=true;el.classList.add('down')},up=e=>{e.preventDefault();keys[key]=false;el.classList.remove('down')};el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,up))}
+bind('left','left');bind('right','right');const j=document.getElementById('jump');j.addEventListener('pointerdown',e=>{e.preventDefault();jump(player);j.classList.add('down')});['pointerup','pointercancel','pointerleave'].forEach(ev=>j.addEventListener(ev,()=>j.classList.remove('down')));window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;if(e.code==='Space')jump(player)});window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});home();draw();
 </script>
-</body></html>
+</body>
+</html>
