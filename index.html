@@ -107,9 +107,17 @@ function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;if(
  else if(ball.x>NET+ball.r)target=Math.max(585,Math.min(865,ball.x+ball.vx*3));
  const diff=target-bot.x;
  bot.x+=Math.sign(diff)*Math.min(Math.abs(diff),ai.speed*dt);
- const closeToBall=Math.abs(ball.x-bot.x)<ai.jumpRange;
- const danger=incoming&&closeToBall&&ball.y>145&&ball.y<FLOOR-28&&ball.vy>-1.5;
- if(danger&&bot.y>=FLOOR-1&&bot.cool<=0){bot.vy=ai.jump;bot.jump=true}
+ // Jump only for a real incoming ball: it must be descending,
+ // moving toward the bot, and predicted to arrive within its reach.
+ const horizontalGap=ball.x-bot.x;
+ const landingGap=Math.abs(contactX-bot.x);
+ const jumpOpportunity=incoming&&ball.vx>0&&ball.vy>0.8&&
+  horizontalGap>-115&&horizontalGap<65&&landingGap<95&&
+  ball.y>215&&ball.y<FLOOR-45;
+ if(jumpOpportunity&&bot.y>=FLOOR-1&&bot.cool<=0){
+  bot.vy=ai.jump;
+  bot.jump=true;
+ }
  const oldBallX=ball.x,oldBallY=ball.y;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vy+=.24*dt;ball.vx=Math.max(-9.2,Math.min(9.2,ball.vx));ball.vy=Math.max(-12,Math.min(12,ball.vy));
  let pd=Math.hypot(ball.x-player.x,ball.y-(player.y-53));
  if(pd<54&&player.cool<=0){if(player.jump||ball.y>FLOOR-100){ball.vx=Math.min(8.2,7.1+Math.abs(ball.x-player.x)*.012);ball.vy=-8.7-(player.jump?.55:0);player.cool=11;player.jump=false}}
