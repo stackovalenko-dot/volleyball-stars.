@@ -16,7 +16,7 @@
 </main>
 <script>
 'use strict';
-const canvas=document.getElementById('court'),ctx=canvas.getContext('2d'),W=960,H=540,FLOOR=458,NET=480,NETTOP=265;
+const canvas=document.getElementById('court'),ctx=canvas.getContext('2d'),W=960,H=540,FLOOR=458,NET=480,NETTOP=305;
 const overlay=document.getElementById('overlay'),youEl=document.getElementById('you'),cpuEl=document.getElementById('cpu'),roundEl=document.getElementById('round');
 const ballOptions=[['Класичний','#f4f7ff'],['Червоний','#e53935'],['Фіолетовий','#8e44ad'],['Чорний','#20242c']];
 let ballColor=localStorage.getItem('volleyballStarsBallSkin')||'#f4f7ff';if(!ballOptions.some(x=>x[1]===ballColor))ballColor='#f4f7ff';
@@ -95,7 +95,7 @@ function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;if(
    if(crossY>NETTOP+ball.r){if(px<NET)willReachBot=false;else break}
    else if(px<NET)willReachBot=true;
   }
-  px=nx;py=ny;pvy+=.29*.5;
+  px=nx;py=ny;pvy+=.24*.5;
   if(px<ball.r){px=ball.r;pvx=Math.abs(pvx)}
   if(px>W-ball.r){px=W-ball.r;pvx=-Math.abs(pvx)}
   if(py<ball.r){py=ball.r;pvy=Math.abs(pvy)*.82}
@@ -110,9 +110,9 @@ function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;if(
  const closeToBall=Math.abs(ball.x-bot.x)<ai.jumpRange;
  const danger=incoming&&closeToBall&&ball.y>145&&ball.y<FLOOR-28&&ball.vy>-1.5;
  if(danger&&bot.y>=FLOOR-1&&bot.cool<=0){bot.vy=ai.jump;bot.jump=true}
- ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vy+=.29*dt;
+ const oldBallX=ball.x,oldBallY=ball.y;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vy+=.24*dt;ball.vx=Math.max(-8.2,Math.min(8.2,ball.vx));ball.vy=Math.max(-11,Math.min(11,ball.vy));
  let pd=Math.hypot(ball.x-player.x,ball.y-(player.y-53));
- if(pd<54&&player.cool<=0){if(player.jump||ball.y>FLOOR-100){ball.vx=Math.min(11,8.2+Math.abs(ball.x-player.x)*.018);ball.vy=-10.2-(player.jump?1.0:0);player.cool=11;player.jump=false}}
+ if(pd<54&&player.cool<=0){if(player.jump||ball.y>FLOOR-100){ball.vx=Math.min(7.0,5.6+Math.abs(ball.x-player.x)*.009);ball.vy=-7.4-(player.jump?.35:0);player.cool=11;player.jump=false}}
  let bd=Math.hypot(ball.x-bot.x,ball.y-(bot.y-53));
  const botCanHit=incoming&&ball.vx>0&&ball.x>NET+ball.r;
  if(botCanHit&&bd<ai.hitRange+18&&bot.cool<=0){
@@ -123,7 +123,7 @@ function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;if(
   bot.cool=9;
   bot.jump=false;
  }
-if(Math.abs(ball.x-NET)<ball.r+7&&ball.y>NETTOP-4){ball.vx=ball.x<NET?-Math.abs(ball.vx)*.8:Math.abs(ball.vx)*.8;ball.x=ball.x<NET?NET-ball.r-8:NET+ball.r+8}
+if((oldBallX<NET&&ball.x>=NET)||(oldBallX>NET&&ball.x<=NET)){const crossY=oldBallY+(ball.y-oldBallY)*((NET-oldBallX)/(ball.x-oldBallX));if(crossY>NETTOP-ball.r){ball.vx=oldBallX<NET?-Math.abs(ball.vx)*.72:Math.abs(ball.vx)*.72;ball.x=oldBallX<NET?NET-ball.r-1:NET+ball.r+1;ball.y=crossY}}
 if(ball.x<ball.r||ball.x>W-ball.r){ball.vx*=-1;ball.x=Math.max(ball.r,Math.min(W-ball.r,ball.x))}
 if(ball.y<ball.r){ball.y=ball.r;ball.vy=Math.abs(ball.vy)*.82}
 if(ball.y+ball.r>=FLOOR){point(ball.x<NET?1:0)}
