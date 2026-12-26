@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
+TOKEN = os.environ["TELEGRAM_BOT_TOKEN"].strip()
 STATE_PATH = Path("chat-stats-bot/state.json")
 KYIV = ZoneInfo("Europe/Kyiv")
 API = f"https://api.telegram.org/bot{TOKEN}/"
