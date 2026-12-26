@@ -1,9 +1,13 @@
 {
-  "offset": 0,
-  "chat_id": null,
-  "chat_title": "",
-  "date": "",
-  "counts": {},
-  "names": {},
+  "offset": 126926930,
+  "chat_id": -1004424078823,
+  "chat_title": "2-3 палата вінниця лікарня",
+  "date": "2026-12-26",
+  "counts": {
+    "5491793250": 1
+  },
+  "names": {
+    "5491793250": "🦇 (@SSS_892)"
+  },
   "last_report_date": ""
 }
