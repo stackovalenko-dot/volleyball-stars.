@@ -80,7 +80,8 @@ def process_updates(state):
 
 def send_daily_report(state, now):
     today = now.date().isoformat()
-    if now.hour != 22 or now.minute >= 5 or state.get("last_report_date") == today:
+    # GitHub Actions scheduled runs can be delayed; send once on the first run at or after 22:00 Kyiv time.
+    if now.hour < 22 or state.get("last_report_date") == today:
         return
     if not state.get("chat_id"):
         return
