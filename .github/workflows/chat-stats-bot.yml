@@ -1,6 +1,11 @@
 name: Telegram daily group statistics
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "chat-stats-bot/**"
+      - ".github/workflows/chat-stats-bot.yml"
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
