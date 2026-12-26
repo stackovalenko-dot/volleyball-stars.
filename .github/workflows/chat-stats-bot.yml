@@ -1,0 +1,41 @@
+name: Telegram daily group statistics
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: telegram-chat-stats
+  cancel-in-progress: false
+
+jobs:
+  count-messages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Count messages and send report at 22:00 Kyiv time
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: python chat-stats-bot/bot.py
+
+      - name: Save counting state
+        run: |
+          if ! git diff --quiet -- chat-stats-bot/state.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add chat-stats-bot/state.json
+            git commit -m "Update Telegram chat statistics state"
+            git push
+          fi
