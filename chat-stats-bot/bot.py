@@ -459,6 +459,14 @@ def main():
         ],
         "scope": {"type": "all_group_chats"}
     })
+    # Add an explicit command scope for the user's statistics group.
+    # This makes /profile appear in that group's slash-command menu.
+    api("setMyCommands", {
+        "commands": [
+            {"command": "profile", "description": "Показати статистику учасника"}
+        ],
+        "scope": {"type": "chat", "chat_id": -1004424078823}
+    })
     state = load_state()
     process_updates(state)
     print(f"Milestone counter: {state.get('total_messages', 0)}; next: {state.get('next_milestone', 100)}")
