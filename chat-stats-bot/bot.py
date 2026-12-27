@@ -73,6 +73,22 @@ def load_state():
         }
     state.setdefault("history", {})
     state.setdefault("profile_directory", {})
+    # Seed the lookup directory from already saved names so older active members
+    # can be found by /profile @username without waiting for another message.
+    saved_name_sets = [state.get("names", {})]
+    saved_name_sets.extend(
+        record.get("names", {}) for record in state["history"].values()
+    )
+    for saved_names in saved_name_sets:
+        for uid, saved_name in saved_names.items():
+            if uid not in state["profile_directory"]:
+                username = ""
+                if "(@" in saved_name and saved_name.endswith(")"):
+                    username = saved_name.rsplit("(@", 1)[1][:-1]
+                state["profile_directory"][uid] = {
+                    "name": saved_name,
+                    "username": username
+                }
     # Count messages from the moment this feature is enabled.
     if "total_messages" not in state:
         state["total_messages"] = sum(state.get("counts", {}).values())
