@@ -72,6 +72,7 @@ def load_state():
             "last_report_date": ""
         }
     state.setdefault("history", {})
+    state.setdefault("profile_directory", {})
     # Count messages from the moment this feature is enabled.
     if "total_messages" not in state:
         state["total_messages"] = sum(state.get("counts", {}).values())
@@ -214,6 +215,19 @@ def process_updates(state):
                 state["names"] = {}
 
             uid = str(user["id"])
+            state.setdefault("profile_directory", {})[uid] = {
+                "name": display_name(user),
+                "username": user.get("username", "")
+            }
+
+            message_text = message.get("text", "").strip()
+            command_parts = message_text.split(maxsplit=1)
+            command = command_parts[0].split("@", 1)[0].lower() if command_parts else ""
+            if command == "/profile":
+                target_username = command_parts[1].strip().split()[0] if len(command_parts) > 1 else None
+                send_profile(state, chat["id"], user, target_username)
+                continue
+
             state["counts"][uid] = state["counts"].get(uid, 0) + 1
             state["names"][uid] = display_name(user)
 
@@ -234,6 +248,64 @@ def process_updates(state):
         if len(updates) < 100:
             break
 
+
+
+def send_profile(state, chat_id, requester, target_username=None):
+    directory = state.setdefault("profile_directory", {})
+    target = None
+
+    if target_username:
+        wanted = target_username.lstrip("@").casefold()
+        for uid, entry in directory.items():
+            if entry.get("username", "").casefold() == wanted:
+                target = (uid, entry)
+                break
+    else:
+        uid = str(requester.get("id", ""))
+        if uid in directory:
+            target = (uid, directory[uid])
+
+    if not target:
+        message = (
+            f"Не знайшов учасника @{target_username.lstrip('@')}. "
+            "Він має хоча б раз написати повідомлення в групі."
+            if target_username else
+            "Поки не маю твоєї статистики. Напиши звичайне повідомлення в групі й повтори /profile."
+        )
+        api("sendMessage", {"chat_id": chat_id, "text": message})
+        return
+
+    uid, entry = target
+    now = datetime.now(KYIV)
+    today = now.date().isoformat()
+    current_counts = state.get("counts", {}) if state.get("date") == today else {}
+    today_count = current_counts.get(uid, 0)
+
+    history = state.get("history", {})
+    today_record = history.get(today, {})
+    if today_count == 0:
+        today_count = today_record.get("counts", {}).get(uid, 0)
+
+    last_30_days = 0
+    for day, record in history.items():
+        if day >= (now.date() - timedelta(days=29)).isoformat():
+            last_30_days += record.get("counts", {}).get(uid, 0)
+    # Today's live counters may include messages sent after the daily report.
+    if current_counts:
+        last_30_days += today_count if today not in history else current_counts.get(uid, 0)
+
+    today_ranking = current_counts or today_record.get("counts", {})
+    ranked_ids = sorted(today_ranking, key=lambda item: (-today_ranking[item], item))
+    place = ranked_ids.index(uid) + 1 if uid in ranked_ids else None
+
+    lines = [
+        f"👤 ПРОФІЛЬ: {entry.get('name') or 'Учасник'}",
+        "━━━━━━━━━━━━━━",
+        f"💬 Повідомлень сьогодні: {today_count}",
+        f"📅 За останні 30 днів: {last_30_days}",
+        f"🏆 Місце сьогодні: {place if place else 'поки немає в рейтингу'}"
+    ]
+    api("sendMessage", {"chat_id": chat_id, "text": "\\n".join(lines)})
 
 def day_total(day_data):
     return sum(day_data.get("counts", {}).values())
@@ -364,6 +436,12 @@ def main():
             {"command": "say", "description": "Надіслати повідомлення в групу"}
         ],
         "scope": {"type": "all_private_chats"}
+    })
+    api("setMyCommands", {
+        "commands": [
+            {"command": "profile", "description": "Показати статистику учасника"}
+        ],
+        "scope": {"type": "all_group_chats"}
     })
     state = load_state()
     process_updates(state)
