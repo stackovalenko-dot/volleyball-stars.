@@ -7,7 +7,10 @@ on:
       - "chat-stats-bot/**"
       - ".github/workflows/chat-stats-bot.yml"
   schedule:
-    # Run every five minutes; GitHub may delay scheduled jobs during heavy load.
+    # Main daily trigger at 22:00 Kyiv time.
+    - cron: "0 22 * * *"
+      timezone: "Europe/Kyiv"
+    # Backup polling every five minutes; sends the report if the 22:00 run is delayed.
     - cron: "2-59/5 * * * *"
       timezone: "Europe/Kyiv"
   workflow_dispatch:
@@ -22,7 +25,6 @@ concurrency:
 jobs:
   count-messages:
     runs-on: ubuntu-latest
-    # Telegram API retries can take longer than two minutes during a temporary outage.
     timeout-minutes: 5
     steps:
       - name: Checkout repository
@@ -33,7 +35,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Count messages and send report at 22:00 Kyiv time
+      - name: Process Telegram messages and send daily report
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python chat-stats-bot/bot.py
