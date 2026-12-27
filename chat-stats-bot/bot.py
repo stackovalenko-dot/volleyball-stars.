@@ -93,6 +93,43 @@ def process_updates(state):
             state["offset"] = update["update_id"] + 1
             message = update.get("message", {})
             chat = message.get("chat", {})
+            if chat.get("type") == "private":
+                text = message.get("text", "").strip()
+                if text == "/say" or text.startswith("/say " ) or text.startswith("/say\\n"):
+                    parts = text.split(maxsplit=1)
+                    announcement = parts[1].strip() if len(parts) > 1 else ""
+                    user_id = message.get("from", {}).get("id")
+                    if not state.get("chat_id"):
+                        api("sendMessage", {
+                            "chat_id": chat["id"],
+                            "text": "Спочатку бот має бути доданий до групи й побачити там повідомлення."
+                        })
+                    else:
+                        member = api("getChatMember", {
+                            "chat_id": state["chat_id"],
+                            "user_id": user_id
+                        })
+                        if member.get("status") not in ("creator", "administrator"):
+                            api("sendMessage", {
+                                "chat_id": chat["id"],
+                                "text": "⛔ Команда /say доступна лише адміністраторам цієї групи."
+                            })
+                        elif not announcement:
+                            api("sendMessage", {
+                                "chat_id": chat["id"],
+                                "text": "Напиши так: /say Текст повідомлення"
+                            })
+                        else:
+                            api("sendMessage", {
+                                "chat_id": state["chat_id"],
+                                "text": announcement
+                            })
+                            api("sendMessage", {
+                                "chat_id": chat["id"],
+                                "text": "✅ Повідомлення надіслано в групу."
+                            })
+                continue
+
             if chat.get("type") not in ("group", "supergroup"):
                 continue
 
