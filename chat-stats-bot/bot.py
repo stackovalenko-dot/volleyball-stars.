@@ -1,8 +1,7 @@
 import json
 import os
 import urllib.request
-import urllib.error
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -11,37 +10,65 @@ STATE_PATH = Path("chat-stats-bot/state.json")
 KYIV = ZoneInfo("Europe/Kyiv")
 API = f"https://api.telegram.org/bot{TOKEN}/"
 
+
 def api(method, payload=None):
     data = json.dumps(payload or {}).encode()
-    req = urllib.request.Request(API + method, data=data, headers={"Content-Type": "application/json"})
+    req = urllib.request.Request(
+        API + method,
+        data=data,
+        headers={"Content-Type": "application/json"}
+    )
     with urllib.request.urlopen(req, timeout=25) as response:
         result = json.loads(response.read().decode())
     if not result.get("ok"):
         raise RuntimeError(f"Telegram API error in {method}")
     return result["result"]
 
+
 def load_state():
     if STATE_PATH.exists():
-        return json.loads(STATE_PATH.read_text(encoding="utf-8"))
-    return {"offset": 0, "chat_id": None, "chat_title": "", "date": "", "counts": {}, "names": {}, "last_report_date": ""}
+        state = json.loads(STATE_PATH.read_text(encoding="utf-8"))
+    else:
+        state = {
+            "offset": 0,
+            "chat_id": None,
+            "chat_title": "",
+            "date": "",
+            "counts": {},
+            "names": {},
+            "last_report_date": ""
+        }
+    state.setdefault("history", {})
+    return state
+
 
 def save_state(state):
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    STATE_PATH.write_text(
+        json.dumps(state, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8"
+    )
+
 
 def display_name(user):
-    name = " ".join(x for x in [user.get("first_name", ""), user.get("last_name", "")] if x).strip()
+    name = " ".join(
+        x for x in [user.get("first_name", ""), user.get("last_name", "")]
+        if x
+    ).strip()
     if user.get("username"):
         name += f" (@{user['username']})"
-    return name or f"Учасник {user.get('id', '')}"
+    return name or "Учасник"
+
 
 def is_service_message(message):
     service_keys = {
-        "new_chat_members", "left_chat_member", "new_chat_title", "new_chat_photo",
-        "delete_chat_photo", "group_chat_created", "supergroup_chat_created",
-        "channel_chat_created", "pinned_message", "migrate_to_chat_id", "migrate_from_chat_id"
+        "new_chat_members", "left_chat_member", "new_chat_title",
+        "new_chat_photo", "delete_chat_photo", "group_chat_created",
+        "supergroup_chat_created", "channel_chat_created", "pinned_message",
+        "migrate_to_chat_id", "migrate_from_chat_id"
     }
     return any(key in message for key in service_keys)
+
 
 def process_updates(state):
     while True:
@@ -53,61 +80,166 @@ def process_updates(state):
         })
         if not updates:
             break
+
         for update in updates:
             state["offset"] = update["update_id"] + 1
             message = update.get("message", {})
             chat = message.get("chat", {})
             if chat.get("type") not in ("group", "supergroup"):
                 continue
+
             if state["chat_id"] is None:
                 state["chat_id"] = chat["id"]
                 state["chat_title"] = chat.get("title", "Telegram-група")
             if chat.get("id") != state["chat_id"]:
                 continue
+
             user = message.get("from", {})
             if not user or user.get("is_bot") or is_service_message(message):
                 continue
+
             today = datetime.now(KYIV).date().isoformat()
             if state.get("date") != today:
                 state["date"] = today
                 state["counts"] = {}
                 state["names"] = {}
+
             uid = str(user["id"])
             state["counts"][uid] = state["counts"].get(uid, 0) + 1
             state["names"][uid] = display_name(user)
+
         if len(updates) < 100:
             break
 
+
+def day_total(day_data):
+    return sum(day_data.get("counts", {}).values())
+
+
+def active_streak(uid, today, history):
+    streak = 0
+    day = today
+    while True:
+        record = history.get(day.isoformat())
+        if not record or record.get("counts", {}).get(uid, 0) <= 0:
+            break
+        streak += 1
+        day -= timedelta(days=1)
+    return streak
+
+
+def build_report(state, now):
+    today = now.date()
+    today_key = today.isoformat()
+    counts = state.get("counts", {})
+    names = state.get("names", {})
+    history = state.setdefault("history", {})
+
+    # Save today's finished results so future reports can compare days and streaks.
+    history[today_key] = {
+        "counts": dict(counts),
+        "names": dict(names)
+    }
+    # Keep only the latest 30 days to keep the state file small.
+    cutoff = (today - timedelta(days=29)).isoformat()
+    state["history"] = {
+        day: data for day, data in history.items() if day >= cutoff
+    }
+    history = state["history"]
+
+    total = sum(counts.values())
+    participants = len(counts)
+    ranked = sorted(
+        counts.items(),
+        key=lambda item: (-item[1], names.get(item[0], ""))
+    )
+
+    lines = [
+        f"🏆 ПІДСУМКИ ЧАТУ — {now.strftime('%d.%m.%Y')}",
+        "━━━━━━━━━━━━━━"
+    ]
+
+    if not ranked:
+        lines += ["Сьогодні було тихо 🤫", "💬 Повідомлень: 0"]
+    else:
+        lines.append("🔥 Найактивніші сьогодні:")
+        for index, (uid, count) in enumerate(ranked[:10], 1):
+            medal = {1: "🥇", 2: "🥈", 3: "🥉"}.get(index, f"{index}.")
+            lines.append(f"{medal} {names.get(uid, 'Учасник')}: {count}")
+
+        leaders = [uid for uid, count in ranked if count == ranked[0][1]]
+        if len(leaders) == 1:
+            lines += ["", f"👑 Король/королева чату: {names.get(leaders[0], 'Учасник')}"]
+        else:
+            leader_names = ", ".join(names.get(uid, "Учасник") for uid in leaders[:3])
+            lines += ["", f"👑 Сьогодні нічия: {leader_names}"]
+
+        streaks = [
+            (active_streak(uid, today, history), names.get(uid, "Учасник"))
+            for uid in counts
+        ]
+        best_streak = max((item[0] for item in streaks), default=0)
+        if best_streak >= 2:
+            streak_names = ", ".join(
+                name for streak, name in streaks if streak == best_streak
+            )
+            lines.append(f"⚡ Серія активності: {streak_names} — {best_streak} дн.")
+
+        lines += [
+            "",
+            f"💬 Усього повідомлень: {total}",
+            f"👥 Активних учасників: {participants}"
+        ]
+
+    yesterday = (today - timedelta(days=1)).isoformat()
+    previous = history.get(yesterday)
+    if previous is not None:
+        difference = total - day_total(previous)
+        if difference > 0:
+            comparison = f"📈 На {difference} повідомлень більше, ніж учора"
+        elif difference < 0:
+            comparison = f"📉 На {abs(difference)} повідомлень менше, ніж учора"
+        else:
+            comparison = "➖ Стільки ж повідомлень, як учора"
+        lines.append(comparison)
+    else:
+        lines.append("📅 Порівняння з учора з’явиться після ще одного звітного дня.")
+
+    lines += ["", "Дякую всім за активність! 💙"]
+    return "\n".join(lines)
+
+
 def send_daily_report(state, now):
     today = now.date().isoformat()
-    # GitHub Actions scheduled runs can be delayed; send once on the first run at or after 22:00 Kyiv time.
+    # Scheduled runs may be delayed; send once on the first run at or after 22:00 Kyiv time.
     if now.hour < 22 or state.get("last_report_date") == today:
         return
     if not state.get("chat_id"):
         return
+
     if state.get("date") != today:
         state["date"] = today
         state["counts"] = {}
         state["names"] = {}
-    lines = [f"📊 Статистика повідомлень за {now.strftime('%d.%m.%Y')}", ""]
-    if state["counts"]:
-        ranked = sorted(state["counts"].items(), key=lambda item: (-item[1], state["names"].get(item[0], "")))
-        for index, (uid, count) in enumerate(ranked, 1):
-            lines.append(f"{index}. {state['names'].get(uid, 'Учасник')}: {count}")
-        lines += ["", f"💬 Усього повідомлень: {sum(state['counts'].values())}"]
-    else:
-        lines.append("Сьогодні повідомлень не було.")
-    api("sendMessage", {"chat_id": state["chat_id"], "text": "\n".join(lines)})
+
+    report = build_report(state, now)
+    api("sendMessage", {
+        "chat_id": state["chat_id"],
+        "text": report
+    })
+
     state["last_report_date"] = today
     state["date"] = today
     state["counts"] = {}
     state["names"] = {}
+
 
 def main():
     state = load_state()
     process_updates(state)
     send_daily_report(state, datetime.now(KYIV))
     save_state(state)
+
 
 if __name__ == "__main__":
     main()
