@@ -39,6 +39,13 @@ def load_state():
             "last_report_date": ""
         }
     state.setdefault("history", {})
+    # Count messages from the moment this feature is enabled.
+    if "total_messages" not in state:
+        state["total_messages"] = sum(state.get("counts", {}).values())
+    state.setdefault(
+        "next_milestone",
+        (state["total_messages"] // 100 + 1) * 100
+    )
     return state
 
 
@@ -107,6 +114,20 @@ def process_updates(state):
             uid = str(user["id"])
             state["counts"][uid] = state["counts"].get(uid, 0) + 1
             state["names"][uid] = display_name(user)
+
+            # Celebrate every 100 human messages counted by this bot.
+            state["total_messages"] = state.get("total_messages", 0) + 1
+            while state["total_messages"] >= state.get("next_milestone", 100):
+                milestone = state["next_milestone"]
+                api("sendMessage", {
+                    "chat_id": state["chat_id"],
+                    "text": (
+                        f"🎉 У чаті вже {milestone} повідомлень!\\n"
+                        f"📊 Загальна кількість: {state['total_messages']}\\n"
+                        "Так тримати! 💙"
+                    )
+                })
+                state["next_milestone"] = milestone + 100
 
         if len(updates) < 100:
             break
