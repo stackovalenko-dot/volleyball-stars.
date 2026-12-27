@@ -106,10 +106,19 @@ def process_updates(state):
                             "text": "Спочатку бот має бути доданий до групи й побачити там повідомлення."
                         })
                     else:
-                        member = api("getChatMember", {
-                            "chat_id": state["chat_id"],
-                            "user_id": user_id
-                        })
+                        try:
+                            member = api("getChatMember", {
+                                "chat_id": state["chat_id"],
+                                "user_id": user_id
+                            })
+                        except Exception:
+                            print("Could not verify /say sender permissions; check that the bot is an admin in the group.")
+                            api("sendMessage", {
+                                "chat_id": chat["id"],
+                                "text": "⚠️ Не вдалося перевірити права. Переконайся, що бот доданий у групу адміністратором."
+                            })
+                            continue
+
                         if member.get("status") not in ("creator", "administrator"):
                             api("sendMessage", {
                                 "chat_id": chat["id"],
@@ -299,7 +308,8 @@ def main():
     api("setMyCommands", {
         "commands": [
             {"command": "say", "description": "Надіслати повідомлення в групу"}
-        ]
+        ],
+        "scope": {"type": "all_private_chats"}
     })
     state = load_state()
     process_updates(state)
