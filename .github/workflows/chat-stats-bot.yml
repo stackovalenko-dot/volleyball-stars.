@@ -7,14 +7,13 @@ on:
       - "chat-stats-bot/**"
       - ".github/workflows/chat-stats-bot.yml"
   schedule:
-    # Preparation run: collect the latest messages shortly before the report.
-    - cron: "55 21 * * *"
+    # Prepare the daily report shortly before 22:00 Kyiv time.
+    - cron: "56 21 * * *"
       timezone: "Europe/Kyiv"
-    # Main daily trigger at 22:00 Kyiv time.
-    - cron: "0 22 * * *"
-      timezone: "Europe/Kyiv"
-    # Backup polling every five minutes; sends the report if the 22:00 run is delayed.
-    - cron: "2-59/5 * * * *"
+    # Poll every five minutes, offset from the start of the hour to reduce
+    # the chance of GitHub Actions schedule delays. The first run after 22:00
+    # sends the daily report.
+    - cron: "3-58/5 * * * *"
       timezone: "Europe/Kyiv"
   workflow_dispatch:
 
