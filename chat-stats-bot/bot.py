@@ -252,7 +252,14 @@ def process_updates(state):
             command = command_parts[0].split("@", 1)[0].lower() if command_parts else ""
             if command == "/profile":
                 target_username = command_parts[1].strip().split()[0] if len(command_parts) > 1 else None
-                send_profile(state, chat["id"], user, target_username)
+                if not target_username or not target_username.startswith("@"):
+                    api("sendMessage", {
+                        "chat_id": chat["id"],
+                        "text": "Щоб подивитися профіль конкретної людини, напиши: /profile @username"
+                    })
+                else:
+                    # In the group, show only the explicitly requested member's profile.
+                    send_profile(state, chat["id"], user, target_username)
                 continue
 
             state["counts"][uid] = state["counts"].get(uid, 0) + 1
