@@ -122,8 +122,8 @@ def process_updates(state):
                 api("sendMessage", {
                     "chat_id": state["chat_id"],
                     "text": (
-                        f"🎉 У чаті вже {milestone} повідомлень!\\n"
-                        f"📊 Загальна кількість: {state['total_messages']}\\n"
+                        f"🎉 У чаті вже {milestone} повідомлень!\n"
+                        f"📊 Загальна кількість: {state['total_messages']}\n"
                         "Так тримати! 💙"
                     )
                 })
