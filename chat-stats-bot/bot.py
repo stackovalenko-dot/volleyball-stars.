@@ -154,6 +154,14 @@ def process_updates(state):
                     print("Received /say command in private chat.")
                     announcement = parts[1].strip() if len(parts) > 1 else ""
                     user_id = message.get("from", {}).get("id")
+                    # Confirm that the bot has picked up the request before validation/delivery.
+                    api("sendMessage", {
+                        "chat_id": chat["id"],
+                        "text": (
+                            "⏳ Повідомлення отримано! Перевіряю права та можливість "
+                            "відправлення в групу. Зачекай, будь ласка…"
+                        )
+                    })
                     if not state.get("chat_id"):
                         api("sendMessage", {
                             "chat_id": chat["id"],
