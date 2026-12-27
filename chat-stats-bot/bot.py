@@ -147,7 +147,10 @@ def process_updates(state):
                 text = message.get("text", "").strip()
                 parts = text.split(maxsplit=1)
                 command = parts[0].split("@", 1)[0].lower() if parts else ""
-                if command == "/say":
+                if command == "/profile":
+                    target_username = parts[1].strip().split()[0] if len(parts) > 1 else None
+                    send_profile(state, chat["id"], message.get("from", {}), target_username)
+                elif command == "/say":
                     print("Received /say command in private chat.")
                     announcement = parts[1].strip() if len(parts) > 1 else ""
                     user_id = message.get("from", {}).get("id")
@@ -449,7 +452,8 @@ def main():
     # Register the command so Telegram shows it in the slash-command menu.
     api("setMyCommands", {
         "commands": [
-            {"command": "say", "description": "Надіслати повідомлення в групу"}
+            {"command": "say", "description": "Надіслати повідомлення в групу"},
+            {"command": "profile", "description": "Показати свою статистику"}
         ],
         "scope": {"type": "all_private_chats"}
     })
