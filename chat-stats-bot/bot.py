@@ -170,11 +170,6 @@ def process_updates(state):
                                     "chat_id": state["chat_id"],
                                     "text": announcement
                                 })
-                                print(f"/say delivered to group; message_id={sent.get('message_id')}")
-                                api("sendMessage", {
-                                    "chat_id": chat["id"],
-                                    "text": "✅ Повідомлення надіслано в групу."
-                                })
                             except Exception as error:
                                 print(f"/say group delivery failed after retries: {error}")
                                 # Keep this update pending so the next scheduled run retries it.
@@ -187,6 +182,16 @@ def process_updates(state):
                                 except Exception as notify_error:
                                     print(f"/say failure notice could not be sent: {notify_error}")
                                 return
+
+                            print(f"/say delivered to group; message_id={sent.get('message_id')}")
+                            # A failed private confirmation must not cause the group post to be repeated.
+                            try:
+                                api("sendMessage", {
+                                    "chat_id": chat["id"],
+                                    "text": "✅ Повідомлення надіслано в групу."
+                                })
+                            except Exception as notify_error:
+                                print(f"/say success confirmation could not be sent: {notify_error}")
                 continue
 
             if chat.get("type") not in ("group", "supergroup"):
