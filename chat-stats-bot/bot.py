@@ -2,6 +2,7 @@ import json
 import os
 import urllib.request
 import urllib.error
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -14,24 +15,47 @@ API = f"https://api.telegram.org/bot{TOKEN}/"
 
 def api(method, payload=None):
     data = json.dumps(payload or {}).encode()
-    req = urllib.request.Request(
-        API + method,
-        data=data,
-        headers={"Content-Type": "application/json"}
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=25) as response:
-            result = json.loads(response.read().decode())
-    except urllib.error.HTTPError as error:
+    last_error = None
+
+    # Retry temporary network failures and Telegram rate/server errors.
+    for attempt in range(5):
+        req = urllib.request.Request(
+            API + method,
+            data=data,
+            headers={"Content-Type": "application/json"}
+        )
         try:
-            details = json.loads(error.read().decode())
-            description = details.get("description", str(error))
-        except Exception:
-            description = str(error)
-        raise RuntimeError(f"{method}: {description}") from error
-    if not result.get("ok"):
-        raise RuntimeError(f"{method}: {result.get('description', 'unknown Telegram error')}")
-    return result["result"]
+            with urllib.request.urlopen(req, timeout=25) as response:
+                result = json.loads(response.read().decode())
+            if not result.get("ok"):
+                raise RuntimeError(
+                    f"{method}: {result.get('description', 'unknown Telegram error')}"
+                )
+            return result["result"]
+        except urllib.error.HTTPError as error:
+            try:
+                details = json.loads(error.read().decode())
+                description = details.get("description", str(error))
+                retry_after = int(details.get("parameters", {}).get("retry_after", 0))
+            except Exception:
+                description = str(error)
+                retry_after = 0
+
+            last_error = RuntimeError(f"{method}: {description}")
+            retryable = error.code == 429 or 500 <= error.code < 600
+            if not retryable or attempt == 4:
+                raise last_error from error
+            delay = min(retry_after or (2 ** attempt), 20)
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+            last_error = error
+            if attempt == 4:
+                raise RuntimeError(f"{method}: network error after 5 attempts: {error}") from error
+            delay = min(2 ** attempt, 16)
+
+        print(f"{method} temporarily failed; retry {attempt + 1}/4 in {delay}s: {last_error}")
+        time.sleep(delay)
+
+    raise RuntimeError(f"{method}: {last_error}")
 
 
 def load_state():
@@ -152,11 +176,17 @@ def process_updates(state):
                                     "text": "✅ Повідомлення надіслано в групу."
                                 })
                             except Exception as error:
-                                print(f"/say group delivery failed: {error}")
-                                api("sendMessage", {
-                                    "chat_id": chat["id"],
-                                    "text": "❌ Не вдалося надіслати в групу. Причина: " + str(error)[:300]
-                                })
+                                print(f"/say group delivery failed after retries: {error}")
+                                # Keep this update pending so the next scheduled run retries it.
+                                state["offset"] = update["update_id"]
+                                try:
+                                    api("sendMessage", {
+                                        "chat_id": chat["id"],
+                                        "text": "⚠️ Telegram тимчасово не прийняв повідомлення. Бот спробує ще раз автоматично."
+                                    })
+                                except Exception as notify_error:
+                                    print(f"/say failure notice could not be sent: {notify_error}")
+                                return
                 continue
 
             if chat.get("type") not in ("group", "supergroup"):
