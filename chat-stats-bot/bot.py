@@ -95,8 +95,9 @@ def process_updates(state):
             chat = message.get("chat", {})
             if chat.get("type") == "private":
                 text = message.get("text", "").strip()
-                if text == "/say" or text.startswith("/say " ) or text.startswith("/say\\n"):
-                    parts = text.split(maxsplit=1)
+                parts = text.split(maxsplit=1)
+                command = parts[0].split("@", 1)[0].lower() if parts else ""
+                if command == "/say":
                     announcement = parts[1].strip() if len(parts) > 1 else ""
                     user_id = message.get("from", {}).get("id")
                     if not state.get("chat_id"):
@@ -294,6 +295,12 @@ def send_daily_report(state, now):
 
 
 def main():
+    # Register the command so Telegram shows it in the slash-command menu.
+    api("setMyCommands", {
+        "commands": [
+            {"command": "say", "description": "Надіслати повідомлення в групу"}
+        ]
+    })
     state = load_state()
     process_updates(state)
     print(f"Milestone counter: {state.get('total_messages', 0)}; next: {state.get('next_milestone', 100)}")
