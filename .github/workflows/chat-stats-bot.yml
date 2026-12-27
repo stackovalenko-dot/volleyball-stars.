@@ -7,6 +7,9 @@ on:
       - "chat-stats-bot/**"
       - ".github/workflows/chat-stats-bot.yml"
   schedule:
+    # Preparation run: collect the latest messages shortly before the report.
+    - cron: "55 21 * * *"
+      timezone: "Europe/Kyiv"
     # Main daily trigger at 22:00 Kyiv time.
     - cron: "0 22 * * *"
       timezone: "Europe/Kyiv"
