@@ -1,11 +1,11 @@
 {
-  "offset": 126926974,
+  "offset": 126927078,
   "chat_id": -1004424078823,
   "chat_title": "2-3 палата вінниця лікарня",
   "date": "2026-12-27",
   "counts": {
     "8061653990": 6,
-    "5491793250": 12,
+    "5491793250": 116,
     "5319130826": 1
   },
   "names": {
@@ -15,6 +15,6 @@
   },
   "last_report_date": "2026-12-26",
   "history": {},
-  "total_messages": 19,
-  "next_milestone": 100
+  "total_messages": 123,
+  "next_milestone": 200
 }
