@@ -279,22 +279,25 @@ def send_profile(state, chat_id, requester, target_username=None):
     now = datetime.now(KYIV)
     today = now.date().isoformat()
     current_counts = state.get("counts", {}) if state.get("date") == today else {}
-    today_count = current_counts.get(uid, 0)
 
     history = state.get("history", {})
     today_record = history.get(today, {})
-    if today_count == 0:
-        today_count = today_record.get("counts", {}).get(uid, 0)
+    today_count = today_record.get("counts", {}).get(uid, 0) + current_counts.get(uid, 0)
 
     last_30_days = 0
+    cutoff = (now.date() - timedelta(days=29)).isoformat()
     for day, record in history.items():
-        if day >= (now.date() - timedelta(days=29)).isoformat():
+        if day >= cutoff:
             last_30_days += record.get("counts", {}).get(uid, 0)
-    # Today's live counters may include messages sent after the daily report.
-    if current_counts:
-        last_30_days += today_count if today not in history else current_counts.get(uid, 0)
+    # Include today's live counters, which may have arrived after the 22:00 report.
+    if today not in history:
+        last_30_days += current_counts.get(uid, 0)
+    else:
+        last_30_days += current_counts.get(uid, 0)
 
-    today_ranking = current_counts or today_record.get("counts", {})
+    today_ranking = dict(today_record.get("counts", {}))
+    for member_id, count in current_counts.items():
+        today_ranking[member_id] = today_ranking.get(member_id, 0) + count
     ranked_ids = sorted(today_ranking, key=lambda item: (-today_ranking[item], item))
     place = ranked_ids.index(uid) + 1 if uid in ranked_ids else None
 
