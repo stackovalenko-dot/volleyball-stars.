@@ -85,6 +85,7 @@ def process_updates(state):
             "limit": 100,
             "allowed_updates": ["message"]
         })
+        print(f"Telegram updates received: {len(updates)}")
         if not updates:
             break
 
@@ -258,6 +259,7 @@ def send_daily_report(state, now):
 def main():
     state = load_state()
     process_updates(state)
+    print(f"Milestone counter: {state.get('total_messages', 0)}; next: {state.get('next_milestone', 100)}")
     send_daily_report(state, datetime.now(KYIV))
     save_state(state)
 
