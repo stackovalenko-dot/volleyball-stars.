@@ -290,10 +290,7 @@ def send_profile(state, chat_id, requester, target_username=None):
         if day >= cutoff:
             last_30_days += record.get("counts", {}).get(uid, 0)
     # Include today's live counters, which may have arrived after the 22:00 report.
-    if today not in history:
-        last_30_days += current_counts.get(uid, 0)
-    else:
-        last_30_days += current_counts.get(uid, 0)
+    last_30_days += current_counts.get(uid, 0)
 
     today_ranking = dict(today_record.get("counts", {}))
     for member_id, count in current_counts.items():
@@ -308,7 +305,7 @@ def send_profile(state, chat_id, requester, target_username=None):
         f"📅 За останні 30 днів: {last_30_days}",
         f"🏆 Місце сьогодні: {place if place else 'поки немає в рейтингу'}"
     ]
-    api("sendMessage", {"chat_id": chat_id, "text": "\\n".join(lines)})
+    api("sendMessage", {"chat_id": chat_id, "text": "\n".join(lines)})
 
 def day_total(day_data):
     return sum(day_data.get("counts", {}).values())
