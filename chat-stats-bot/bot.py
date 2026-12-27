@@ -1,6 +1,7 @@
 import json
 import os
 import urllib.request
+import urllib.error
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -18,10 +19,18 @@ def api(method, payload=None):
         data=data,
         headers={"Content-Type": "application/json"}
     )
-    with urllib.request.urlopen(req, timeout=25) as response:
-        result = json.loads(response.read().decode())
+    try:
+        with urllib.request.urlopen(req, timeout=25) as response:
+            result = json.loads(response.read().decode())
+    except urllib.error.HTTPError as error:
+        try:
+            details = json.loads(error.read().decode())
+            description = details.get("description", str(error))
+        except Exception:
+            description = str(error)
+        raise RuntimeError(f"{method}: {description}") from error
     if not result.get("ok"):
-        raise RuntimeError(f"Telegram API error in {method}")
+        raise RuntimeError(f"{method}: {result.get('description', 'unknown Telegram error')}")
     return result["result"]
 
 
@@ -98,12 +107,13 @@ def process_updates(state):
                 parts = text.split(maxsplit=1)
                 command = parts[0].split("@", 1)[0].lower() if parts else ""
                 if command == "/say":
+                    print("Received /say command in private chat.")
                     announcement = parts[1].strip() if len(parts) > 1 else ""
                     user_id = message.get("from", {}).get("id")
                     if not state.get("chat_id"):
                         api("sendMessage", {
                             "chat_id": chat["id"],
-                            "text": "Спочатку бот має бути доданий до групи й побачити там повідомлення."
+                            "text": "⚠️ Бот ще не визначив групу. Напиши будь-яке повідомлення в групі й повтори /say."
                         })
                     else:
                         try:
@@ -111,11 +121,12 @@ def process_updates(state):
                                 "chat_id": state["chat_id"],
                                 "user_id": user_id
                             })
-                        except Exception:
-                            print("Could not verify /say sender permissions; check that the bot is an admin in the group.")
+                            print(f"/say sender group status: {member.get('status')}")
+                        except Exception as error:
+                            print(f"/say permission check failed: {error}")
                             api("sendMessage", {
                                 "chat_id": chat["id"],
-                                "text": "⚠️ Не вдалося перевірити права. Переконайся, що бот доданий у групу адміністратором."
+                                "text": "⚠️ Не вдалося перевірити права адміністратора. Переконайся, що бот є адміністратором групи. Деталі: " + str(error)[:250]
                             })
                             continue
 
@@ -130,14 +141,22 @@ def process_updates(state):
                                 "text": "Напиши так: /say Текст повідомлення"
                             })
                         else:
-                            api("sendMessage", {
-                                "chat_id": state["chat_id"],
-                                "text": announcement
-                            })
-                            api("sendMessage", {
-                                "chat_id": chat["id"],
-                                "text": "✅ Повідомлення надіслано в групу."
-                            })
+                            try:
+                                sent = api("sendMessage", {
+                                    "chat_id": state["chat_id"],
+                                    "text": announcement
+                                })
+                                print(f"/say delivered to group; message_id={sent.get('message_id')}")
+                                api("sendMessage", {
+                                    "chat_id": chat["id"],
+                                    "text": "✅ Повідомлення надіслано в групу."
+                                })
+                            except Exception as error:
+                                print(f"/say group delivery failed: {error}")
+                                api("sendMessage", {
+                                    "chat_id": chat["id"],
+                                    "text": "❌ Не вдалося надіслати в групу. Причина: " + str(error)[:300]
+                                })
                 continue
 
             if chat.get("type") not in ("group", "supergroup"):
