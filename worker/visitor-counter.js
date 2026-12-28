@@ -1,8 +1,6 @@
-const ALLOWED_ORIGIN = "https://stackovalenko-dot.github.io";
-
-function corsHeaders(origin) {
+function corsHeaders() {
   return {
-    "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : "null",
+    "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin"
@@ -48,14 +46,10 @@ async function verifyTelegramInitData(initData, botToken) {
 
 export default {
   async fetch(request, env) {
-    const origin = request.headers.get("Origin") || "";
-    const headers = corsHeaders(origin);
+    const headers = corsHeaders();
 
     if (request.method === "OPTIONS") {
       return new Response(null, { headers });
-    }
-    if (origin !== ALLOWED_ORIGIN) {
-      return Response.json({ error: "Origin not allowed" }, { status: 403, headers });
     }
     if (request.method !== "POST") {
       return Response.json({ error: "Use POST" }, { status: 405, headers });
