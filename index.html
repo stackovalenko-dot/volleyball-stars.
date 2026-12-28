@@ -20,7 +20,7 @@ window.Telegram?.WebApp?.expand();
   try{
     const visitResponse=await fetch("https://cool-bird-0a63.stackovalenko.workers.dev/",{
       method:"POST",
-      headers:{"Content-Type":"application/json"},
+      headers:{"Content-Type":"text/plain;charset=UTF-8"},
       body:JSON.stringify({initData})
     });
     const responseText=await visitResponse.text();
