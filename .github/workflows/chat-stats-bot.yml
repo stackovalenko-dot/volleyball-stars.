@@ -4,14 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "chat-stats-bot/**"
+      - "chat-stats-bot/bot.py"
       - ".github/workflows/chat-stats-bot.yml"
   schedule:
-    # Poll every five minutes. The Python code sends the health check only
-    # when at least 30 minutes have passed since the previous successful check.
+    # Poll Telegram every five minutes. The bot itself limits health notices
+    # to one every 30 minutes and sends the daily report after 22:00 Kyiv time.
     - cron: "*/5 * * * *"
-    # Prepare the daily report shortly before 22:00 Kyiv time (21:56 UTC in winter).
-    - cron: "56 21 * * *"
   workflow_dispatch:
 
 permissions:
