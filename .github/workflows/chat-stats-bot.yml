@@ -36,18 +36,35 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |
-          for attempt in 1 2 3; do
-            echo "Bot attempt ${attempt}/3"
+          for attempt in 1 2 3 4 5; do
+            echo "Bot attempt ${attempt}/5"
             if python chat-stats-bot/bot.py; then
               exit 0
             fi
-            if [ "${attempt}" -lt 3 ]; then
-              echo "Bot failed; retrying in 10 seconds..."
-              sleep 10
+            if [ "${attempt}" -lt 5 ]; then
+              delay=$((attempt * 10))
+              echo "Bot failed; retrying in ${delay} seconds..."
+              sleep "${delay}"
             fi
           done
-          echo "Bot failed after 3 attempts."
+          echo "Bot failed after 5 attempts."
           exit 1
+
+      - name: Notify group if automatic recovery failed
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN}" ]; then
+            echo "Telegram token is unavailable; cannot send failure notice."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 --retry-delay 5 \
+            --max-time 30 \
+            -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            -H "Content-Type: application/json" \
+            -d '{"chat_id": -1004424078823, "text": "⚠️ Статистичний бот тимчасово не зміг виконати завдання після кількох спроб. Автоматична перевірка повториться приблизно через 5 хвилин. Якщо проблема не зникне, адміністратору потрібно перевірити GitHub Actions та токен бота."}' \
+            || echo "Failure notification could not be delivered."
 
       - name: Save counting state
         run: |
