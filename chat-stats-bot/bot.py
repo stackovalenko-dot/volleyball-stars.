@@ -441,10 +441,16 @@ def build_report(state, now):
 def send_daily_report(state, now):
     today = now.date().isoformat()
     # Scheduled runs may be delayed; send once on the first run at or after 22:00 Kyiv time.
-    if now.hour < 22 or state.get("last_report_date") == today:
+    if now.hour < 22:
+        print(f"Daily report not due yet: Kyiv time is {now.strftime('%H:%M')}.")
+        return
+    if state.get("last_report_date") == today:
+        print(f"Daily report already sent for {today}; skipping duplicate.")
         return
     if not state.get("chat_id"):
+        print("Daily report cannot be sent: group chat_id is missing.")
         return
+    print(f"Daily report is due for {today}; preparing delivery to configured group.")
 
     if state.get("date") != today:
         state["date"] = today
