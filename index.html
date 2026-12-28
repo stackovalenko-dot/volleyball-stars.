@@ -18,17 +18,14 @@ window.Telegram?.WebApp?.expand();
   const initData=window.Telegram?.WebApp?.initData;
   if(!initData){counter.textContent="👥 Відкрий у Telegram";return;}
   try{
-    const visitResponse=await fetch("https://cool-bird-0a63.stackovalenko.workers.dev/visit",{
+    const visitResponse=await fetch("https://cool-bird-0a63.stackovalenko.workers.dev/",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({initData})
     });
     const visit=await visitResponse.json();
-    if(!visitResponse.ok || !visit.success) throw new Error(visit.error||"Visit error");
-    const statsResponse=await fetch("https://cool-bird-0a63.stackovalenko.workers.dev/stats");
-    const stats=await statsResponse.json();
-    if(!statsResponse.ok) throw new Error(stats.error||"Stats error");
-    counter.textContent="👥 Гравці: "+Number(stats.visitors||0).toLocaleString("uk-UA");
+    if(!visitResponse.ok || typeof visit.total!=="number") throw new Error(visit.error||"Visit error");
+    counter.textContent="👥 Гравці: "+visit.total.toLocaleString("uk-UA");
   }catch(error){
     counter.textContent="👥 Лічильник недоступний";
     console.error("Visitor counter:",error);
