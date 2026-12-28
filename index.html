@@ -15,17 +15,19 @@ window.Telegram?.WebApp?.ready();
 window.Telegram?.WebApp?.expand();
 (async()=>{
   const counter=document.getElementById("visitorCounter");
-  const telegramUser=window.Telegram?.WebApp?.initDataUnsafe?.user;
-  if(!telegramUser?.id){counter.textContent="👥 Відкрий у Telegram";return;}
+  const initData=window.Telegram?.WebApp?.initData;
+  if(!initData){counter.textContent="👥 Відкрий у Telegram";return;}
   try{
-    const visitResponse=await fetch(
-      "https://cool-bird-0a63.stackovalenko.workers.dev/visit?id="+encodeURIComponent(String(telegramUser.id))
-    );
+    const visitResponse=await fetch("https://cool-bird-0a63.stackovalenko.workers.dev/visit",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({initData})
+    });
     const visit=await visitResponse.json();
-    if(!visitResponse.ok || visit.error) throw new Error(visit.error||"Visit error");
+    if(!visitResponse.ok || !visit.success) throw new Error(visit.error||"Visit error");
     const statsResponse=await fetch("https://cool-bird-0a63.stackovalenko.workers.dev/stats");
     const stats=await statsResponse.json();
-    if(!statsResponse.ok || stats.error) throw new Error(stats.error||"Stats error");
+    if(!statsResponse.ok) throw new Error(stats.error||"Stats error");
     counter.textContent="👥 Гравці: "+Number(stats.visitors||0).toLocaleString("uk-UA");
   }catch(error){
     counter.textContent="👥 Лічильник недоступний";
