@@ -27,7 +27,7 @@ concurrency:
 jobs:
   count-messages:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -40,7 +40,19 @@ jobs:
       - name: Process Telegram messages and send daily report
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-        run: python chat-stats-bot/bot.py
+        run: |
+          for attempt in 1 2 3; do
+            echo "Bot attempt ${attempt}/3"
+            if python chat-stats-bot/bot.py; then
+              exit 0
+            fi
+            if [ "${attempt}" -lt 3 ]; then
+              echo "Bot failed; retrying in 10 seconds..."
+              sleep 10
+            fi
+          done
+          echo "Bot failed after 3 attempts."
+          exit 1
 
       - name: Save counting state
         run: |
