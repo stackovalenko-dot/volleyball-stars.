@@ -23,11 +23,15 @@ window.Telegram?.WebApp?.expand();
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({initData})
     });
-    const visit=await visitResponse.json();
-    if(!visitResponse.ok || typeof visit.total!=="number") throw new Error(visit.error||"Visit error");
+    const responseText=await visitResponse.text();
+    let visit;
+    try{visit=JSON.parse(responseText);}catch(parseError){throw new Error("JSON: "+responseText.slice(0,70));}
+    if(!visitResponse.ok) throw new Error("HTTP "+visitResponse.status+": "+(visit.error||"помилка сервера"));
+    if(typeof visit.total!=="number") throw new Error("У відповіді немає числа total");
     counter.textContent="👥 Гравці: "+visit.total.toLocaleString("uk-UA");
   }catch(error){
-    counter.textContent="👥 Лічильник недоступний";
+    const reason=String(error?.message||error||"невідома помилка").slice(0,65);
+    counter.textContent="👥 Помилка: "+reason;
     console.error("Visitor counter:",error);
   }
 })();;
