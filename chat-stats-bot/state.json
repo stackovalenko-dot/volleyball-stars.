@@ -1,10 +1,14 @@
 {
-  "offset": 126927115,
+  "offset": 126927120,
   "chat_id": -1004424078823,
   "chat_title": "2-3 палата вінниця лікарня",
-  "date": "2026-12-27",
-  "counts": {},
-  "names": {},
+  "date": "2026-12-28",
+  "counts": {
+    "5491793250": 2
+  },
+  "names": {
+    "5491793250": "🦇 (@SSS_892)"
+  },
   "last_report_date": "2026-12-27",
   "history": {
     "2026-12-27": {
@@ -20,7 +24,7 @@
       }
     }
   },
-  "total_messages": 145,
+  "total_messages": 147,
   "next_milestone": 200,
   "profile_directory": {
     "8061653990": {
