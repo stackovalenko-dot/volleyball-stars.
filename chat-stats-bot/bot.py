@@ -17,7 +17,7 @@ def api(method, payload=None):
     data = json.dumps(payload or {}).encode()
     last_error = None
 
-    # Retry temporary network failures and Telegram rate/server errors.
+    # Retry temporary network failures, Telegram rate limits and server errors.
     for attempt in range(5):
         req = urllib.request.Request(
             API + method,
@@ -25,13 +25,23 @@ def api(method, payload=None):
             headers={"Content-Type": "application/json"}
         )
         try:
-            with urllib.request.urlopen(req, timeout=25) as response:
+            with urllib.request.urlopen(req, timeout=30) as response:
                 result = json.loads(response.read().decode())
-            if not result.get("ok"):
-                raise RuntimeError(
-                    f"{method}: {result.get('description', 'unknown Telegram error')}"
-                )
-            return result["result"]
+
+            if result.get("ok"):
+                return result["result"]
+
+            description = result.get("description", "unknown Telegram error")
+            error_code = int(result.get("error_code", 0))
+            retry_after = int(result.get("parameters", {}).get("retry_after", 0))
+            last_error = RuntimeError(f"{method}: {description}")
+
+            retryable = error_code == 429 or error_code >= 500
+            if not retryable or attempt == 4:
+                raise last_error
+
+            delay = min(retry_after or (2 ** attempt), 30)
+
         except urllib.error.HTTPError as error:
             try:
                 details = json.loads(error.read().decode())
@@ -45,18 +55,24 @@ def api(method, payload=None):
             retryable = error.code == 429 or 500 <= error.code < 600
             if not retryable or attempt == 4:
                 raise last_error from error
-            delay = min(retry_after or (2 ** attempt), 20)
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as error:
+
+            delay = min(retry_after or (2 ** attempt), 30)
+
+        except (urllib.error.URLError, TimeoutError, ConnectionError, json.JSONDecodeError) as error:
             last_error = error
             if attempt == 4:
-                raise RuntimeError(f"{method}: network error after 5 attempts: {error}") from error
+                raise RuntimeError(
+                    f"{method}: temporary failure after 5 attempts: {error}"
+                ) from error
             delay = min(2 ** attempt, 16)
 
-        print(f"{method} temporarily failed; retry {attempt + 1}/4 in {delay}s: {last_error}")
+        print(
+            f"{method} temporarily failed; retry {attempt + 1}/4 "
+            f"in {delay}s: {last_error}"
+        )
         time.sleep(delay)
 
     raise RuntimeError(f"{method}: {last_error}")
-
 
 def load_state():
     if STATE_PATH.exists():
@@ -458,11 +474,16 @@ def send_daily_report(state, now):
         state["names"] = {}
 
     report = build_report(state, now)
-    api("sendMessage", {
+    sent = api("sendMessage", {
         "chat_id": state["chat_id"],
         "text": report
     })
+    print(
+        f"Daily report delivered successfully for {today}; "
+        f"Telegram message_id={sent.get('message_id')}."
+    )
 
+    # Mark the date only after Telegram confirms delivery.
     state["last_report_date"] = today
     state["date"] = today
     state["counts"] = {}
