@@ -463,6 +463,32 @@ def send_daily_report(state, now):
     state["names"] = {}
 
 
+
+def send_health_check(state, now):
+    """Send a group health message at most once every 30 minutes."""
+    if not state.get("chat_id"):
+        print("Health check skipped: group chat is not configured.")
+        return
+
+    last_value = state.get("last_health_check")
+    if last_value:
+        try:
+            last_check = datetime.fromisoformat(last_value)
+            if last_check.tzinfo is None:
+                last_check = last_check.replace(tzinfo=KYIV)
+            if now - last_check < timedelta(minutes=30):
+                return
+        except (TypeError, ValueError):
+            print("Invalid last_health_check value; sending a fresh check.")
+
+    api("sendMessage", {
+        "chat_id": state["chat_id"],
+        "text": f"🟢 Перевірка: бот працює. Час: {now.strftime('%H:%M')} (Київ)."
+    })
+    state["last_health_check"] = now.isoformat()
+    print("30-minute health check sent successfully.")
+
+
 def main():
     # Register the command so Telegram shows it in the slash-command menu.
     api("setMyCommands", {
@@ -489,7 +515,9 @@ def main():
     state = load_state()
     process_updates(state)
     print(f"Milestone counter: {state.get('total_messages', 0)}; next: {state.get('next_milestone', 100)}")
-    send_daily_report(state, datetime.now(KYIV))
+    now = datetime.now(KYIV)
+    send_health_check(state, now)
+    send_daily_report(state, now)
     save_state(state)
 
 
