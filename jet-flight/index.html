@@ -92,8 +92,11 @@ for(let i=0;i<18;i++){
  gate.position.set((Math.random()-.5)*13,1+Math.random()*8,-140-i*145);
  world.add(gate);gates.push(gate);
 }
-\nconst sunBall=new THREE.Mesh(new THREE.SphereGeometry(13,20,16),new THREE.MeshBasicMaterial({color:0xffe2b0}));sunBall.position.set(-170,120,-700);scene.add(sunBall);
-let active=false,steer=0,pitch=0,boosting=false,elapsed=0,distance=0,speed=620,passed=0;\nconst overlay=document.getElementById('message');\nfunction endFlight(){active=false;resetStick();boosting=false;document.querySelector('#message h1').textContent='ЗІТКНЕННЯ!';document.querySelector('#message .sub').textContent='Ти зачепив перешкоду. Спробуй ще раз і пролети крізь усі кільця!';document.getElementById('start').textContent='СПРОБУВАТИ ЩЕ';overlay.style.display='grid';}
+
+const sunBall=new THREE.Mesh(new THREE.SphereGeometry(13,20,16),new THREE.MeshBasicMaterial({color:0xffe2b0}));sunBall.position.set(-170,120,-700);scene.add(sunBall);
+let active=false,steer=0,pitch=0,boosting=false,elapsed=0,distance=0,speed=620,passed=0;
+const overlay=document.getElementById('message');
+function endFlight(){active=false;resetStick();boosting=false;document.querySelector('#message h1').textContent='ЗІТКНЕННЯ!';document.querySelector('#message .sub').textContent='Ти зачепив перешкоду. Спробуй ще раз і пролети крізь усі кільця!';document.getElementById('start').textContent='СПРОБУВАТИ ЩЕ';overlay.style.display='grid';}
 const zone=document.getElementById('joystick'),knob=document.getElementById('stick');let joyPointer=null,joyX=0,joyY=0;
 function moveStick(e){const r=zone.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,len=Math.hypot(dx,dy),k=len>max?max/len:1;joyX=THREE.MathUtils.clamp(dx*k/max,-1,1);joyY=THREE.MathUtils.clamp(dy*k/max,-1,1);knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;}
 function resetStick(){joyPointer=null;joyX=0;joyY=0;knob.style.transform='translate(0px,0px)';}
@@ -116,7 +119,8 @@ function animate(){
   jet.rotation.z=THREE.MathUtils.damp(jet.rotation.z,-steer*.32,4,dt);
   jet.rotation.x=THREE.MathUtils.damp(jet.rotation.x,pitch*.12+Math.sin(elapsed*1.2)*.015,2,dt);
   camera.position.set(0,5,17);camera.lookAt(0,1,-30);
-  world.position.z=(world.position.z+speed*dt*.42)%3000;\n  for(const gate of gates){const gz=gate.position.z+world.position.z-3000*Math.floor((gate.position.z+world.position.z)/3000);const dx=jet.position.x-gate.position.x,dy=jet.position.y-gate.position.y;const radial=Math.hypot(dx,dy);if(!gate.userData.passed&&gz>jet.position.z+1){gate.userData.passed=true;passed++;}if(gz>jet.position.z-2.5&&gz<jet.position.z+2.5&&Math.abs(radial-8)>5.4){endFlight();break;}}
+  world.position.z=(world.position.z+speed*dt*.42)%3000;
+  for(const gate of gates){const gz=gate.position.z+world.position.z-3000*Math.floor((gate.position.z+world.position.z)/3000);const dx=jet.position.x-gate.position.x,dy=jet.position.y-gate.position.y;const radial=Math.hypot(dx,dy);if(!gate.userData.passed&&gz>jet.position.z+1){gate.userData.passed=true;passed++;}if(gz>jet.position.z-2.5&&gz<jet.position.z+2.5&&Math.abs(radial-8)>5.4){endFlight();break;}}
   const alt=120+Math.round((jet.position.y-1.5)*12+Math.sin(elapsed)*5);
   document.getElementById('speed').textContent=Math.round(speed).toLocaleString('uk-UA');document.getElementById('alt').textContent=alt;document.getElementById('dist').textContent=String(passed)+' / '+gates.length;
   sun.position.x=-80+Math.sin(elapsed*.025)*30;
@@ -126,5 +130,7 @@ function animate(){
  renderer.render(scene,camera);
 }
 const clock=new THREE.Clock();animate();
-addEventListener('touchmove',e=>e.preventDefault(),{passive:false});\naddEventListener('gesturestart',e=>e.preventDefault());\naddEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));});
+addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+addEventListener('gesturestart',e=>e.preventDefault());
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));});
 </script></body></html>
