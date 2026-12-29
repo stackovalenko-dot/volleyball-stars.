@@ -190,25 +190,4 @@ body:before{display:none!important}
  function stopMatrix(){const c=$("matrixCanvas");if(c._stop)c._stop();}
  renderCode();
 })();
-</script>
-<script>
-(async()=>{
-  const counter=document.getElementById("visitorCounter");
-  const api="https://cool-bird-0a63.stackovalenko.workers.dev";
-  const show=n=>{if(counter)counter.textContent="👥 Гравці: "+Number(n||0).toLocaleString("uk-UA");};
-  try{
-    const response=await fetch(api+"/visit",{method:"POST",cache:"no-store"});
-    if(!response.ok)throw new Error("visit "+response.status);
-    const data=await response.json();
-    show(data.visitors);
-  }catch(error){
-    try{
-      const response=await fetch(api+"/stats",{cache:"no-store"});
-      if(response.ok){const data=await response.json();show(data.visitors);}
-    }catch(_){}
-    console.warn("Не вдалося оновити лічильник",error);
-  }
-})();
-</script>
-
-</body></html>
+</script></body></html>
