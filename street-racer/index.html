@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#080f1d"><title>Street Racer</title><script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080f1d;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:manipulation}body{display:flex;justify-content:center}.game{position:relative;width:min(100vw,520px);height:100dvh;max-height:950px;background:linear-gradient(#6b9bb0 0%,#b2c7c1 28%,#354d43 42%,#111a20 60%);overflow:hidden}.hud{position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;font-weight:900;text-shadow:0 2px 6px #000}.pill{background:#07101dcc;border:1px solid #ffffff45;border-radius:14px;padding:8px 13px}canvas{position:absolute;inset:0;width:100%;height:100%}.overlay{position:absolute;z-index:5;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:#050b16d9;overflow:auto}.overlay.hidden{display:none}.logo{font-size:clamp(34px,10vw,54px);font-weight:1000;font-style:italic;letter-spacing:-2px;color:#ffcc45;text-shadow:0 5px 0 #b44b21,0 10px 24px #000}.sub{color:#d5e2f2;margin:8px 0 18px}.action{width:min(100%,270px);border:0;border-radius:16px;padding:15px 18px;margin:6px;background:#ffcc45;color:#172033;font-size:17px;font-weight:950}.action.secondary{background:#ffffff20;color:#fff;border:1px solid #ffffff50}.controls{position:absolute;z-index:4;bottom:max(20px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}.control{pointer-events:auto;width:84px;height:76px;border:1px solid #ffffff70;border-radius:20px;background:#07101dcc;color:white;font-size:30px;font-weight:900;touch-action:none;box-shadow:0 5px 18px #0008}.hint{font-size:13px;color:#d3d9e4;margin-top:10px}.picker-title{font-weight:850;margin:8px 0 10px;color:#f4f7fb}.swatches{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}.swatch{width:38px;height:38px;border-radius:50%;border:3px solid #ffffff70;box-shadow:0 2px 9px #0009;position:relative}.swatch.selected{outline:3px solid #ffcc45;outline-offset:3px;transform:scale(1.08)}.swatch:after{content:"";position:absolute;inset:5px;border-radius:50%;border-top:2px solid #ffffff80;transform:rotate(-35deg)}.color-name{font-size:13px;color:#d5e2f2;min-height:19px;margin-top:-7px}
+</style></head><body><main class="game"><canvas id="c"></canvas><div class="hud"><div class="pill">⭐ <span id="score">0</span></div><div class="pill">📍 <span id="distance">0</span> м</div><div class="pill">⚡ <span id="speedReadout">80</span> км/год</div></div><div class="controls"><button class="control" id="left" aria-label="Ліворуч">◀</button><button class="control" id="right" aria-label="Праворуч">▶</button></div><section class="overlay" id="intro"><div class="logo">STREET<br>RACER</div><div class="sub">Об'їжджай машини та набирай очки!</div><div class="picker-title">ОБЕРИ КОЛІР СВОЄЇ МАШИНИ</div><div class="swatches" id="swatches"><button class="swatch" data-color="#171b22" data-name="Чорний" style="background:#171b22" aria-label="Чорний"></button><button class="swatch" data-color="#f4f5f7" data-name="Білий" style="background:#f4f5f7" aria-label="Білий"></button><button class="swatch" data-color="#ff78b7" data-name="Рожевий" style="background:#ff78b7" aria-label="Рожевий"></button><button class="swatch" data-color="#20a85a" data-name="Зелений" style="background:#20a85a" aria-label="Зелений"></button><button class="swatch" data-color="#e53935" data-name="Червоний" style="background:#e53935" aria-label="Червоний"></button><button class="swatch" data-color="#8e44ad" data-name="Фіолетовий" style="background:#8e44ad" aria-label="Фіолетовий"></button></div><div class="color-name" id="colorName">Чорний</div><button class="action" id="start">ПОЧАТИ ГРУ</button><button class="action secondary" id="menu">← ДО МЕНЮ</button><div class="hint">Керування: кнопки ліворуч і праворуч</div></section><section class="overlay hidden" id="over"><div class="logo">АВАРІЯ!</div><div class="sub">Рахунок: <b id="final">0</b></div><button class="action" id="again">ЩЕ РАЗ</button><button class="action secondary" id="back">← ДО МЕНЮ</button></section></main>
+<script>
+(()=>{const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();const canvas=document.getElementById('c'),ctx=canvas.getContext('2d'),scoreEl=document.getElementById('score');let w=0,h=0,lane=1,playerX=0,steerAngle=0,playerY=0,traffic=[],score=0,speed=5,last=0,spawn=0,running=false,raf=0,roadOffset=0,selectedColor=localStorage.getItem('streetRacerCarColor')||'#171b22';const colorNames={'#171b22':'Чорний','#f4f5f7':'Білий','#ff78b7':'Рожевий','#20a85a':'Зелений','#e53935':'Червоний','#8e44ad':'Фіолетовий'},trafficColors=['#e4e7ec','#e34b45','#267fc2','#e7b33e','#6d7784'];function resize(){const d=Math.min(devicePixelRatio||1,1.25);w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);playerY=h*.77;playerX=roadCenter(playerY)}new ResizeObserver(resize).observe(canvas);resize();function laneX(i){return w*(.07+(i+.5)*.86/3)}function polygon(points,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fill()}function car(x,y,color,player=false,angle=0,type='sedan'){
+const base=Math.min(w*.145,62),wide=type==='suv'?1.08:type==='sport'?.94:1,cw=base*wide,ch=cw*(type==='sport'?1.78:1.92);
+ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+// М'яка тінь під кузовом
+ctx.fillStyle='#05080c66';ctx.beginPath();ctx.ellipse(0,5,cw*.53,ch*.49,0,0,Math.PI*2);ctx.fill();
+// Колеса з гумою, боковинами та дисками
+for(const side of [-1,1])for(const yy of [-.31,.29]){
+const wx=side*cw*.43,wy=yy*ch;
+ctx.fillStyle='#080b0f';ctx.beginPath();ctx.roundRect(wx-cw*.105,wy-ch*.105,cw*.21,ch*.23,4);ctx.fill();
+ctx.fillStyle='#343b43';ctx.beginPath();ctx.roundRect(wx-cw*.065,wy-ch*.075,cw*.13,ch*.17,3);ctx.fill();
+ctx.fillStyle='#aeb8c2';ctx.beginPath();ctx.ellipse(wx,wy,cw*.035,ch*.045,0,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle='#e2e8ee';ctx.lineWidth=1;for(let spoke=0;spoke<5;spoke++){const a=spoke*Math.PI*2/5;ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(wx+Math.cos(a)*cw*.029,wy+Math.sin(a)*ch*.037);ctx.stroke();}
+}
+// Основний силует кузова
+const body=new Path2D();body.moveTo(-cw*.29,-ch*.49);body.quadraticCurveTo(0,-ch*.55,cw*.29,-ch*.49);body.quadraticCurveTo(cw*.46,-ch*.43,cw*.45,-ch*.24);body.lineTo(cw*.43,ch*.29);body.quadraticCurveTo(cw*.4,ch*.47,cw*.25,ch*.49);body.quadraticCurveTo(0,ch*.53,-cw*.25,ch*.49);body.quadraticCurveTo(-cw*.4,ch*.47,-cw*.43,ch*.29);body.lineTo(-cw*.45,-ch*.24);body.quadraticCurveTo(-cw*.46,-ch*.43,-cw*.29,-ch*.49);
+const paint=ctx.createLinearGradient(-cw*.48,0,cw*.48,0);paint.addColorStop(0,'#111820');paint.addColorStop(.16,color);paint.addColorStop(.48,color);paint.addColorStop(.82,color);paint.addColorStop(1,'#10161d');
+ctx.fillStyle=paint;ctx.shadowColor='#000a';ctx.shadowBlur=player?12:8;ctx.shadowOffsetY=player?6:4;ctx.fill(body);ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ctx.strokeStyle='#080d13';ctx.lineWidth=2;ctx.stroke(body);
+// Капот і його відблиски
+const hood=ctx.createLinearGradient(-cw*.35,0,cw*.35,0);hood.addColorStop(0,'#ffffff08');hood.addColorStop(.48,'#ffffff35');hood.addColorStop(1,'#00000018');
+ctx.fillStyle=hood;ctx.beginPath();ctx.moveTo(-cw*.32,-ch*.43);ctx.quadraticCurveTo(0,-ch*.48,cw*.32,-ch*.43);ctx.lineTo(cw*.37,-ch*.25);ctx.lineTo(cw*.34,-ch*.12);ctx.quadraticCurveTo(0,-ch*.08,-cw*.34,-ch*.12);ctx.lineTo(-cw*.37,-ch*.25);ctx.closePath();ctx.fill();
+// Лобове скло з градієнтом і відблиском
+const glass=ctx.createLinearGradient(0,-ch*.35,0,ch*.02);glass.addColorStop(0,'#172c3b');glass.addColorStop(.45,'#426174');glass.addColorStop(1,'#142633');
+ctx.fillStyle=glass;ctx.beginPath();ctx.moveTo(-cw*.31,-ch*.105);ctx.lineTo(-cw*.25,-ch*.34);ctx.quadraticCurveTo(0,-ch*.405,cw*.25,-ch*.34);ctx.lineTo(cw*.31,-ch*.105);ctx.quadraticCurveTo(0,-ch*.045,-cw*.31,-ch*.105);ctx.closePath();ctx.fill();
+ctx.strokeStyle='#a9c5d455';ctx.lineWidth=1.2;ctx.stroke();
+ctx.fillStyle='#ffffff30';ctx.beginPath();ctx.moveTo(-cw*.22,-ch*.32);ctx.lineTo(-cw*.12,-ch*.36);ctx.lineTo(-cw*.07,-ch*.13);ctx.lineTo(-cw*.2,-ch*.15);ctx.closePath();ctx.fill();
+// Дах / центральна частина
+ctx.fillStyle='#101923';ctx.beginPath();ctx.moveTo(-cw*.3,ch*.015);ctx.lineTo(-cw*.27,-ch*.075);ctx.quadraticCurveTo(0,-ch*.025,cw*.27,-ch*.075);ctx.lineTo(cw*.3,ch*.015);ctx.lineTo(cw*.27,ch*.17);ctx.quadraticCurveTo(0,ch*.22,-cw*.27,ch*.17);ctx.closePath();ctx.fill();
+const roof=ctx.createLinearGradient(-cw*.25,0,cw*.25,0);roof.addColorStop(0,'#ffffff12');roof.addColorStop(.5,'#ffffff25');roof.addColorStop(1,'#00000020');ctx.fillStyle=roof;ctx.fillRect(-cw*.245,-ch*.025,cw*.49,ch*.16);
+// Різні дахи для різних класів авто
+if(type==='suv'){
+ctx.strokeStyle='#c6d0d855';ctx.lineWidth=2;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(side*cw*.22,-ch*.04);ctx.lineTo(side*cw*.22,ch*.16);ctx.stroke();}
+ctx.fillStyle='#0c141d';ctx.fillRect(-cw*.18,ch*.055,cw*.36,ch*.025);
+}else if(type==='sport'){
+ctx.fillStyle='#111820';ctx.beginPath();ctx.roundRect(-cw*.37,ch*.39,cw*.74,ch*.045,3);ctx.fill();
+ctx.fillStyle='#697580';ctx.fillRect(-cw*.31,ch*.375,cw*.62,ch*.012);
+ctx.fillStyle='#ffffff20';ctx.beginPath();ctx.moveTo(-cw*.18,-ch*.02);ctx.lineTo(cw*.18,-ch*.02);ctx.lineTo(cw*.14,ch*.12);ctx.lineTo(-cw*.14,ch*.12);ctx.closePath();ctx.fill();
+}else{
+ctx.fillStyle='#0a121a';ctx.beginPath();ctx.roundRect(-cw*.105,ch*.025,cw*.21,ch*.075,4);ctx.fill();
+ctx.fillStyle='#ffffff24';ctx.fillRect(-cw*.08,ch*.04,cw*.16,ch*.012);
+}
+// Заднє скло
+ctx.fillStyle='#203b4b';ctx.beginPath();ctx.moveTo(-cw*.29,ch*.205);ctx.lineTo(-cw*.24,ch*.34);ctx.quadraticCurveTo(0,ch*.405,cw*.24,ch*.34);ctx.lineTo(cw*.29,ch*.205);ctx.quadraticCurveTo(0,ch*.25,-cw*.29,ch*.205);ctx.fill();
+ctx.strokeStyle='#a9c5d444';ctx.stroke();
+// Дзеркала
+for(const side of [-1,1]){ctx.fillStyle='#111820';ctx.beginPath();ctx.ellipse(side*cw*.46,-ch*.17,cw*.075,ch*.045,side*.12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9fb6c455';ctx.beginPath();ctx.ellipse(side*cw*.47,-ch*.18,cw*.035,ch*.022,0,0,Math.PI*2);ctx.fill();}
+// Передній і задній бампери
+ctx.fillStyle='#151c24';ctx.beginPath();ctx.roundRect(-cw*.31,-ch*.495,cw*.62,ch*.035,3);ctx.fill();ctx.beginPath();ctx.roundRect(-cw*.31,ch*.455,cw*.62,ch*.035,3);ctx.fill();
+// Передні LED-фари
+for(const side of [-1,1]){ctx.fillStyle='#fff4ce';ctx.shadowColor='#fff0b0';ctx.shadowBlur=player?10:6;ctx.beginPath();ctx.roundRect(side*cw*.22-cw*.065,-ch*.465,cw*.13,ch*.035,2);ctx.fill();ctx.fillStyle='#ffffff';ctx.fillRect(side*cw*.22-cw*.045,-ch*.46,cw*.09,ch*.012);}
+ctx.shadowBlur=0;
+// Задні ліхтарі та тонка червона смуга
+for(const side of [-1,1]){ctx.fillStyle='#b51e27';ctx.shadowColor='#ff3038';ctx.shadowBlur=player?8:4;ctx.beginPath();ctx.roundRect(side*cw*.22-cw*.065,ch*.43,cw*.13,ch*.045,2);ctx.fill();}
+ctx.shadowBlur=0;ctx.fillStyle='#d9e0e8';ctx.fillRect(-cw*.11,ch*.475,cw*.22,1.5);
+// Бокові лінії кузова й дверні контури
+ctx.strokeStyle='#ffffff28';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-cw*.39,-ch*.06);ctx.lineTo(-cw*.37,ch*.27);ctx.moveTo(cw*.39,-ch*.06);ctx.lineTo(cw*.37,ch*.27);ctx.stroke();
+// Дверні ручки, паливний лючок і бокові відблиски
+ctx.fillStyle='#101820';for(const side of [-1,1]){ctx.beginPath();ctx.roundRect(side*cw*.355,ch*.045,cw*.045,ch*.018,2);ctx.fill();}
+ctx.strokeStyle='#ffffff30';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-cw*.405,-ch*.27);ctx.lineTo(-cw*.405,ch*.22);ctx.moveTo(cw*.405,-ch*.27);ctx.lineTo(cw*.405,ch*.22);ctx.stroke();
+if(type==='suv'){ctx.fillStyle='#202a32';ctx.beginPath();ctx.arc(cw*.31,ch*.31,cw*.035,0,Math.PI*2);ctx.fill();}
+
+ctx.restore();
+}function roadCenter(y){const p=y/Math.max(1,h);return w*.5+Math.sin(p*3.1)*w*.17+Math.sin(p*7.4+0.55)*w*.035}
+function roadWidth(y){return w*(.76-.08*(y/Math.max(1,h)))}
+function roadLaneX(i,y){return roadCenter(y)+(i-1)*roadWidth(y)*.27}
+function scenery(){
+ const sky=ctx.createLinearGradient(0,0,0,h*.48);sky.addColorStop(0,'#5d91ad');sky.addColorStop(.58,'#a8c3bd');sky.addColorStop(1,'#d1c8a7');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h*.48);
+ polygon([[0,h*.4],[w*.12,h*.31],[w*.23,h*.37],[w*.36,h*.29],[w*.5,h*.36],[w*.67,h*.3],[w*.83,h*.37],[w,h*.32],[w,h],[0,h]],'#31513e');
+ const grass=ctx.createLinearGradient(0,h*.38,0,h);grass.addColorStop(0,'#52775a');grass.addColorStop(1,'#243e31');ctx.fillStyle=grass;ctx.fillRect(0,h*.39,w,h*.61);
+ for(let i=0;i<16;i++){const y=(i*91+roadOffset*1.5)%(h+70)-35;const side=i%2?1:-1;const x=roadCenter(y)+side*(roadWidth(y)*.5+w*.07);const scale=.55+Math.max(0,y/h)*.8;ctx.fillStyle='#172d25';ctx.fillRect(x-3*scale,y+7*scale,6*scale,18*scale);ctx.fillStyle=i%3?'#3c704b':'#315d43';ctx.beginPath();ctx.arc(x,y,13*scale,0,Math.PI*2);ctx.fill();}
+ for(let y=0;y<h;y+=6){const y2=Math.min(h,y+7),c1=roadCenter(y),c2=roadCenter(y2),r1=roadWidth(y)*.5,r2=roadWidth(y2)*.5;
+  polygon([[c1-r1-w*.035,y],[c1+r1+w*.035,y],[c2+r2+w*.035,y2],[c2-r2-w*.035,y2]],'#b9b7a8');
+  polygon([[c1-r1,y],[c1+r1,y],[c2+r2,y2],[c2-r2,y2]],'#3c4245');
+  polygon([[c1-r1+4,y],[c1+r1-4,y],[c2+r2-4,y2],[c2-r2+4,y2]],'#45494b');
+ }
+ for(const edge of [-1,1]){ctx.strokeStyle='#eee7d2';ctx.lineWidth=3;ctx.beginPath();for(let y=0;y<=h;y+=8){const x=roadCenter(y)+edge*(roadWidth(y)*.5-3);if(y===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();}
+ for(const divider of [-.5,.5]){ctx.strokeStyle='#f5f0dc';ctx.lineWidth=2.5;ctx.setLineDash([Math.max(14,h*.035),Math.max(18,h*.05)]);ctx.lineDashOffset=-roadOffset*1.8;ctx.beginPath();for(let y=0;y<=h;y+=8){const x=roadCenter(y)+divider*roadWidth(y)*.54;if(y===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke();}
+ ctx.setLineDash([]);
+ const vignette=ctx.createLinearGradient(0,0,w,0);vignette.addColorStop(0,'#00000018');vignette.addColorStop(.15,'#00000000');vignette.addColorStop(.85,'#00000000');vignette.addColorStop(1,'#00000018');ctx.fillStyle=vignette;ctx.fillRect(0,0,w,h);
+}
+function draw(){
+ctx.clearRect(0,0,w,h);scenery();
+traffic.slice().sort((a,b)=>a.y-b.y).forEach(t=>car(roadLaneX(t.lane,t.y),t.y,t.color,false,0,t.type));
+car(playerX,playerY,selectedColor,true,steerAngle);
+}function end(){running=false;steerInput=0;cancelAnimationFrame(raf);document.getElementById('final').textContent=Math.floor(score);document.getElementById('over').classList.remove('hidden')}function loop(ts){
+ if(!running)return;
+ const dt=Math.min((ts-last)/16.67||1,2);last=ts;
+ roadOffset=(roadOffset+speed*dt)%10000;
+ const center=roadCenter(playerY);
+ playerX+=steerInput*dt*Math.max(3,w*.009);
+ const half=roadWidth(playerY)*.5;
+ playerX=Math.max(center-half*.78,Math.min(center+half*.78,playerX));
+ steerAngle+=(steerInput*.16-steerAngle)*Math.min(1,.18*dt);
+ spawn+=dt;
+ if(spawn>Math.max(24,54-score/22)){
+  spawn=0;
+  const choices=[0,1,2].filter(v=>Math.abs(roadLaneX(v,-100)-playerX)>w*.13);
+  const pool=choices.length?choices:[0,1,2];
+  const l=pool[Math.floor(Math.random()*pool.length)];
+  traffic.push({lane:l,y:-Math.max(110,h*.18),color:trafficColors[Math.floor(Math.random()*trafficColors.length)],type:['sedan','suv','sport'][Math.floor(Math.random()*3)]});
+ }
+ speed=5+Math.min(score/85,7);
+ traffic.forEach(t=>t.y+=speed*dt);
+ traffic=traffic.filter(t=>t.y<h+130);
+ score+=dt*.12;scoreEl.textContent=Math.floor(score);
+ const distanceEl=document.getElementById('distance');if(distanceEl)distanceEl.textContent=Math.floor(score*2.4);
+ const speedReadout=document.getElementById('speedReadout');if(speedReadout)speedReadout.textContent=Math.round(80+speed*19);
+ for(const t of traffic){const tx=roadLaneX(t.lane,t.y),dxCar=Math.abs(tx-playerX),dyCar=Math.abs(t.y-playerY);if(dxCar<Math.min(w*.115,44)&&dyCar<Math.min(66,h*.08)){end();return}}
+ draw();raf=requestAnimationFrame(loop);
+}
+function start(){cancelAnimationFrame(raf);lane=1;traffic=[];score=0;spawn=0;speed=5;roadOffset=0;steerInput=0;playerX=roadCenter(playerY);scoreEl.textContent='0';document.getElementById('distance').textContent='0';document.getElementById('speedReadout').textContent='80';document.getElementById('intro').classList.add('hidden');document.getElementById('over').classList.add('hidden');running=true;last=performance.now();raf=requestAnimationFrame(loop)}let steerInput=0;function setSteer(dir){steerInput=running?dir:0}function chooseColor(color){selectedColor=color;localStorage.setItem('streetRacerCarColor',color);document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));document.getElementById('colorName').textContent=colorNames[color]||'Чорний';draw()}document.getElementById('swatches').addEventListener('click',e=>{const b=e.target.closest('[data-color]');if(b)chooseColor(b.dataset.color)});chooseColor(selectedColor);function bindSteering(id,dir){const btn=document.getElementById(id);btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);setSteer(dir)});for(const ev of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(ev,e=>{e.preventDefault();if(steerInput===dir)setSteer(0)});btn.addEventListener('contextmenu',e=>e.preventDefault());}
+bindSteering('left',-1);bindSteering('right',1);addEventListener('blur',()=>setSteer(0));document.addEventListener('visibilitychange',()=>{if(document.hidden)setSteer(0)});document.getElementById('start').onclick=start;document.getElementById('again').onclick=start;function goMenu(){location.href='../'}document.getElementById('menu').onclick=goMenu;document.getElementById('back').onclick=goMenu;draw()})();
+</script></body></html>
