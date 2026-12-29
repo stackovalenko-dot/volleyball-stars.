@@ -54,14 +54,14 @@
 @keyframes blink{to{opacity:0}}
 @media(max-width:480px){.main-panels{gap:9px}.panel-choice{min-height:155px;border-radius:17px}.panel-choice small{font-size:10px}.program-grid{gap:9px}.program-card{min-height:145px;padding:14px 8px}.program-card strong{font-size:14px}.giant-eye{top:18%;right:3%;opacity:.48}}
 
-/* Main menu photo background */
-html,body{background-color:#030407!important}
-body{background-image:linear-gradient(rgba(0,0,0,.24),rgba(0,0,0,.52)),url('/volleyball-stars./menu-background.jpg')!important;background-position:center 36%!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
-body:before{background:linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,.30))!important}
+/* Main menu: falling red code */
+#menuCodeCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.62}
 .scene{display:none!important}
-.hero{background:rgba(5,7,12,.62)!important;border-color:#ffffff55}
-.main-panels .panel-choice{backdrop-filter:blur(4px)}
-</style></head><body><div class="scene"><div class="moon"></div><div class="mountain"></div><div class="mountain m2"></div><div class="forest"></div><div class="campfire">🔥</div><div class="cabin">🏕️</div></div><main class="wrap">
+.hero{background:rgba(5,7,12,.72)!important;border-color:#ff303055}
+.main-panels .panel-choice{backdrop-filter:blur(5px);background-color:rgba(3,5,8,.78)}
+.games-choice{border-color:#ff454566}
+.code-choice{border-color:#ff252588;box-shadow:0 0 22px #ff10102b,0 16px 36px #0008}
+</style></head><body><div class="scene"><div class="moon"></div><div class="mountain"></div><div class="mountain m2"></div><div class="forest"></div><div class="campfire">🔥</div><div class="cabin">🏕️</div></div><canvas id="menuCodeCanvas" aria-hidden="true"></canvas><main class="wrap">
 <div class="visitor-counter" id="visitorCounter">👥 Гравці: —</div>
 <div class="brand">VOLLEYBALL STARS • GAME CENTER</div>
 <section class="hero"><div class="art"><span>🏐</span><span>🧩</span><span>♟️</span><span>🌲</span><span>🚗</span><span>❌</span></div><div class="title">GAME CENTER</div><p class="desc">Обери потрібний розділ</p></section>
@@ -109,6 +109,7 @@ body:before{background:linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,.30))!i
 <div class="system-footer">CONNECTION ESTABLISHED • ENCRYPTED SESSION</div>
 </div>
 </section><script>
+(()=>{const canvas=document.getElementById("menuCodeCanvas");if(!canvas)return;const ctx=canvas.getContext("2d");const chars="01ABCDEFGHIJKLMNOPQRSTUVWXYZ{}[]<>/\\#$%&*+-=";let drops=[];const resize=()=>{const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);drops=Array(Math.ceil(innerWidth/18)).fill(0).map(()=>Math.random()*-45);};const draw=()=>{ctx.fillStyle="rgba(3,4,8,0.10)";ctx.fillRect(0,0,innerWidth,innerHeight);ctx.font="14px monospace";for(let i=0;i<drops.length;i++){const y=drops[i]*18;ctx.fillStyle=Math.random()>.94?"#ff9a9a":"#ff3038";ctx.shadowColor="#ff1018";ctx.shadowBlur=8;ctx.fillText(chars[Math.floor(Math.random()*chars.length)],i*18,y);if(y>innerHeight&&Math.random()>.975)drops[i]=Math.random()*-20;else drops[i]+=.55+Math.random()*.65;}ctx.shadowBlur=0;requestAnimationFrame(draw);};resize();addEventListener("resize",resize);draw();})();
 window.Telegram?.WebApp?.ready();
 window.Telegram?.WebApp?.expand();
 (async()=>{
