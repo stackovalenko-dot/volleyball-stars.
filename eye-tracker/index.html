@@ -68,7 +68,7 @@ import { FilesetResolver, FaceLandmarker } from "https://cdn.jsdelivr.net/npm/@m
 window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand();
 const video=document.getElementById('camera'), start=document.getElementById('start'), stop=document.getElementById('stop'), status=document.getElementById('status'), pupil=document.getElementById('pupil');
 let stream=null, landmarker=null, running=false, lastVideoTime=-1, smoothX=0, smoothY=0;
-function setPupil(x,y){smoothX+=(x-smoothX)*.22;smoothY+=(y-smoothY)*.22;pupil.setAttribute('transform',`translate(${smoothX} ${smoothY})`)}
+function setPupil(x,y){smoothX+=(x-smoothX)*.30;smoothY+=(y-smoothY)*.30;pupil.setAttribute('transform',`translate(${smoothX} ${smoothY})`)}
 async function startCamera(){
  start.disabled=true;status.textContent='Завантажую розпізнавання обличчя…';
  try{
@@ -87,10 +87,16 @@ function track(){
   if(result.faceLandmarks?.length){
    const p=result.faceLandmarks[1], left=result.faceLandmarks[33], right=result.faceLandmarks[263];
    if(p&&left&&right){
-    const center=(left.x+right.x)/2, span=Math.max(.001,Math.abs(right.x-left.x));
-    const nx=Math.max(-1,Math.min(1,(p.x-center)/span*2.1));
-    const ny=Math.max(-1,Math.min(1,(p.y-(left.y+right.y)/2)/span*2.1));
-    setPupil(nx*58,ny*28);status.textContent='СИГНАЛ Є • СТЕЖЕННЯ АКТИВНЕ';
+    const dx=right.x-left.x, dy=right.y-left.y;
+    const span=Math.max(.001,Math.hypot(dx,dy));
+    const ux=dx/span, uy=dy/span;
+    const vx=-uy, vy=ux;
+    const cx=(left.x+right.x)/2, cy=(left.y+right.y)/2;
+    const relX=((p.x-cx)*ux+(p.y-cy)*uy)/span;
+    const relY=((p.x-cx)*vx+(p.y-cy)*vy)/span;
+    const nx=Math.max(-1,Math.min(1,relX*4.0));
+    const ny=Math.max(-1,Math.min(1,relY*4.0));
+    setPupil(nx*62,ny*34);status.textContent='СИГНАЛ Є • СТЕЖЕННЯ ГОЛОВИ АКТИВНЕ';
    }
   }else status.textContent='Обличчя не знайдено — подивись у камеру';
  }
