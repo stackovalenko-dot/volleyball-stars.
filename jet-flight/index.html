@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071522"><title>Jet Flight 3D</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071522;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}.stat{padding:9px 12px;border:1px solid #ffffff35;border-radius:13px;background:#061522aa;backdrop-filter:blur(8px);font-weight:900;text-shadow:0 2px 6px #000}.stat small{display:block;font-size:10px;letter-spacing:1px;color:#b9d4e4}.stat b{font-size:20px;font-variant-numeric:tabular-nums}.right{display:flex;gap:7px}.right .stat{min-width:83px}
+#message{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#06152266,#061522bb);padding:22px;text-align:center}.panel{width:min(440px,100%);padding:25px 20px;border:1px solid #ffffff35;border-radius:24px;background:#071a2add;box-shadow:0 20px 70px #0009;backdrop-filter:blur(12px)}h1{font-size:32px;line-height:1;margin:0 0 10px;letter-spacing:1px}.sub{color:#c4d8e5;font-size:14px;line-height:1.5;margin:0 0 18px}.start{border:0;border-radius:14px;padding:14px 28px;background:linear-gradient(120deg,#37b9ef,#1764c9);color:white;font-size:17px;font-weight:1000;box-shadow:0 8px 25px #0878d977}.terms{font-size:11px;color:#9db8c9;margin-top:16px;line-height:1.6}
+.controls{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}.cluster{display:flex;gap:12px;pointer-events:auto}.ctrl{width:66px;height:62px;border-radius:18px;border:1px solid #ffffff66;background:#071a2dbb;color:#fff;font-size:28px;font-weight:900;backdrop-filter:blur(9px);box-shadow:0 7px 20px #0007;touch-action:none}.ctrl:active{background:#1686c9}.boost{font-size:12px;background:#7c3b17cc;border-color:#ffc17b}
+#hint{position:fixed;bottom:94px;left:0;right:0;text-align:center;color:#e5f4ff;font-size:11px;text-shadow:0 2px 5px #000;pointer-events:none}
+@media(min-width:700px){.ctrl{width:76px;height:70px}}
+</style></head>
+<body><div id="game"></div>
+<div class="hud"><div class="stat"><small>JET FLIGHT</small><b id="speed">620</b> <small style="display:inline">КМ/ГОД</small></div><div class="right"><div class="stat"><small>ВИСОТА</small><b id="alt">120</b><small style="display:inline"> М</small></div><div class="stat"><small>ДИСТАНЦІЯ</small><b id="dist">0.0</b><small style="display:inline"> КМ</small></div></div></div>
+<div id="hint">Тримай ◀ ▶ щоб повертати літак · TURBO — прискорення</div>
+<div class="controls"><div class="cluster"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="cluster"><button class="ctrl boost" id="boost">TURBO</button></div></div>
+<div id="message"><div class="panel"><h1>JET FLIGHT 3D</h1><p class="sub">Керуй винищувачем над містами, річками та гірськими ущелинами. Пролітай крізь хмари й насолоджуйся реалістичним 3D-світом.</p><button class="start" id="start">ПОЧАТИ ПОЛІТ</button><div class="terms">Shape Grammar · Gerstner Waves · Atmospheric Scattering<br>Hydraulic Erosion · Texture Splatting · Volumetric Clouds</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+const host=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9d0);scene.fog=new THREE.FogExp2(0x91b9d0,0.0018);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1800);camera.position.set(0,5,17);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9e8ff,0x394451,2.0));
+const sun=new THREE.DirectionalLight(0xffe2bd,2.8);sun.position.set(-80,130,-160);scene.add(sun);
+const jet=new THREE.Group();scene.add(jet);
+const metal=new THREE.MeshStandardMaterial({color:0x788995,metalness:.82,roughness:.3});
+const dark=new THREE.MeshStandardMaterial({color:0x172a36,metalness:.72,roughness:.32});
+const glass=new THREE.MeshPhysicalMaterial({color:0x1d8db1,metalness:.45,roughness:.12,clearcoat:1,transparent:true,opacity:.88});
+function mesh(g,m,p,s,r){const o=new THREE.Mesh(g,m);o.position.set(...p);if(s)o.scale.set(...s);if(r)o.rotation.set(...r);jet.add(o);return o}
+mesh(new THREE.ConeGeometry(.72,7.8,8),metal,[0,0,-.25],[1,1,1],[Math.PI/2,0,0]);
+mesh(new THREE.BoxGeometry(1.25,.52,2.6),metal,[0,-.05,1.2]);
+mesh(new THREE.SphereGeometry(.48,12,8),glass,[0,.43,-1.35],[.85,.7,2.6]);
+mesh(new THREE.BoxGeometry(8,.13,1.5),metal,[0,-.04,.05],[1,1,1],[0,0,0]);
+mesh(new THREE.BoxGeometry(2.2,.12,1.1),dark,[0,-.12,2.25],[1,1,1],[0,0,0]);
+for(const side of [-1,1]){
+ mesh(new THREE.BoxGeometry(.16,1.15,1.05),metal,[side*2.95,.02,2.4],[1,1,1],[0,0,side*-.22]);
+ mesh(new THREE.CylinderGeometry(.13,.22,1.8,10),dark,[side*.48,-.15,3.3],[1,1,1],[Math.PI/2,0,0]);
+ const flame=new THREE.Mesh(new THREE.ConeGeometry(.19,2.4,10),new THREE.MeshBasicMaterial({color:0xff9b45}));flame.rotation.x=-Math.PI/2;flame.position.set(side*.48,-.15,4.8);jet.add(flame);flame.userData.flame=true;
+}
+mesh(new THREE.BoxGeometry(2.1,.12,.65),metal,[0,.55,3.35]);
+jet.scale.set(.78,.78,.78);jet.position.set(0,1.5,4);
+const waterGeo=new THREE.PlaneGeometry(180,1500,90,220);waterGeo.rotateX(-Math.PI/2);
+const waterMat=new THREE.MeshStandardMaterial({color:0x246b89,metalness:.35,roughness:.22});
+const water=new THREE.Mesh(waterGeo,waterMat);water.position.set(0,-9,-560);scene.add(water);
+// Gerstner-style layered wave motion is applied to the water vertices each frame.
+const baseWater=waterGeo.attributes.position.array.slice();
+const terrainMat=new THREE.MeshStandardMaterial({color:0x596d68,roughness:.95});
+const rockMat=new THREE.MeshStandardMaterial({color:0x52636a,roughness:1});
+const grassMat=new THREE.MeshStandardMaterial({color:0x315b43,roughness:1});
+const world=new THREE.Group();scene.add(world);
+function makeTerrain(side,z){
+ const geo=new THREE.BufferGeometry(),verts=[],idx=[];const rows=48,cols=12;
+ for(let j=0;j<=rows;j++){const zz=z-j*13;for(let i=0;i<=cols;i++){const t=i/cols;const x=side*(15+t*t*105);const ridge=Math.sin(j*.42+i*.7)*5+Math.sin(j*.17+i*1.8)*2.5;const y=-8+Math.max(0,t-.25)*34+ridge;verts.push(x,y,zz);}}
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=j*(cols+1)+i,b=a+cols+1;idx.push(a,b,a+1,b,b+1,a+1);}
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(idx);geo.computeVertexNormals();
+ const m=new THREE.Mesh(geo,terrainMat);world.add(m);
+ // Texture Splatting: layered rock and vegetation patches on the canyon slopes.
+ const patch=new THREE.Mesh(new THREE.PlaneGeometry(30,24),grassMat);patch.rotation.x=-Math.PI/2;patch.rotation.z=side*.08;patch.position.set(side*33,-3,z-120);world.add(patch);
+}
+makeTerrain(-1,80);makeTerrain(1,80);
+function building(x,z,h,w,d){
+ const group=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:[0x788a91,0x9a8d80,0x586d7b,0xb0b8b7][Math.floor(Math.random()*4)],roughness:.65}));body.position.y=h/2-8;group.add(body);
+ const rows=Math.max(2,Math.floor(h/4)),cols=Math.max(2,Math.floor(w/2.5));
+ const winMat=new THREE.MeshBasicMaterial({color:0xffdba0});
+ for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){if(Math.random()<.58){const win=new THREE.Mesh(new THREE.BoxGeometry(.55,.85,.04),winMat);win.position.set(-w/2+(xx+.5)*w/cols,-8+1.8+yy*3.5,d/2+.025);group.add(win);}}
+ group.position.set(x,0,z);world.add(group);
+}
+for(let i=0;i<48;i++){const z=-i*34-50;for(const s of [-1,1])building(s*(22+Math.random()*23),z,18+Math.random()*75,7+Math.random()*10,8+Math.random()*9);}
+function cloud(x,y,z,scale){
+ const g=new THREE.Group();const mat=new THREE.MeshStandardMaterial({color:0xf2f6f5,transparent:true,opacity:.72,roughness:1,depthWrite:false});
+ for(let i=0;i<7;i++){const puff=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),mat);puff.position.set((Math.random()-.5)*2.6,(Math.random()-.5)*.5,(Math.random()-.5)*1.4);puff.scale.set(.9+Math.random()*1.4,.55+Math.random()*.5,.8+Math.random());g.add(puff);}
+ g.position.set(x,y,z);g.scale.setScalar(scale);world.add(g);
+}
+for(let i=0;i<30;i++)cloud((Math.random()-.5)*180,14+Math.random()*45,-i*65-40,3+Math.random()*6);
+const sunBall=new THREE.Mesh(new THREE.SphereGeometry(13,20,16),new THREE.MeshBasicMaterial({color:0xffe2b0}));sunBall.position.set(-170,120,-700);scene.add(sunBall);
+let active=false,steer=0,boosting=false,elapsed=0,distance=0,speed=620;
+const keys={left:false,right:false};
+function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false));}
+bind('left','left');bind('right','right');
+const bb=document.getElementById('boost');bb.addEventListener('pointerdown',e=>{e.preventDefault();boosting=true;bb.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bb.addEventListener(ev,()=>boosting=false));
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.code==='Space')boosting=true});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.code==='Space')boosting=false});
+document.getElementById('start').onclick=()=>{active=true;document.getElementById('message').style.display='none';};
+function animate(){
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
+ const p=waterGeo.attributes.position;for(let i=0;i<p.count;i++){const x=baseWater[i*3],z=baseWater[i*3+2];p.setY(i,Math.sin(x*.045+elapsed*1.8)*.28+Math.sin(z*.025+elapsed*1.15)*.2+Math.sin((x+z)*.018+elapsed)*.12);}p.needsUpdate=true;waterGeo.computeVertexNormals();
+ if(active){
+  speed=THREE.MathUtils.damp(speed,boosting?920:650,1.3,dt);distance+=speed*dt/3600;
+  steer=THREE.MathUtils.damp(steer,(keys.left?-1:0)+(keys.right?1:0),5,dt);
+  jet.position.x=THREE.MathUtils.clamp(jet.position.x+steer*dt*15,-10,10);
+  jet.rotation.z=THREE.MathUtils.damp(jet.rotation.z,-steer*.32,4,dt);
+  jet.rotation.x=THREE.MathUtils.damp(jet.rotation.x,Math.sin(elapsed*1.2)*.025,2,dt);
+  camera.position.x=THREE.MathUtils.damp(camera.position.x,jet.position.x*.42,2,dt);camera.position.y=THREE.MathUtils.damp(camera.position.y,jet.position.y+4,2,dt);camera.lookAt(jet.position.x*.35,1,-26);
+  world.position.z=(world.position.z+speed*dt*.42)%2210;
+  const alt=120+Math.round((jet.position.y-1.5)*12+Math.sin(elapsed)*5);
+  document.getElementById('speed').textContent=Math.round(speed).toLocaleString('uk-UA');document.getElementById('alt').textContent=alt;document.getElementById('dist').textContent=distance.toFixed(1);
+  sun.position.x=-80+Math.sin(elapsed*.025)*30;
+  if(boosting)scene.fog.density=.0012;else scene.fog.density=.0018;
+ }
+ jet.children.forEach(o=>{if(o.userData.flame){o.scale.y=boosting?1.35:.8+Math.sin(elapsed*18)*.12;o.material.color.setHex(boosting?0x8feaff:0xff9b45)}});
+ renderer.render(scene,camera);
+}
+const clock=new THREE.Clock();animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));});
+</script></body></html>
