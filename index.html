@@ -54,13 +54,16 @@
 @keyframes blink{to{opacity:0}}
 @media(max-width:480px){.main-panels{gap:9px}.panel-choice{min-height:155px;border-radius:17px}.panel-choice small{font-size:10px}.program-grid{gap:9px}.program-card{min-height:145px;padding:14px 8px}.program-card strong{font-size:14px}.giant-eye{top:18%;right:3%;opacity:.48}}
 
-/* Main menu: falling red code */
-#menuCodeCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
+/* Main menu: black background with a typed code panel on the right */
+html,body{background:#000!important}
+body{background:#000!important}
+body:before{display:none!important}
+#menuCodeCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:1}
 .scene{display:none!important}
-.hero{background:rgba(5,7,12,.72)!important;border-color:#ff303055}
-.main-panels .panel-choice{backdrop-filter:blur(5px);background-color:rgba(3,5,8,.78)}
-.games-choice{border-color:#ff454566}
-.code-choice{border-color:#ff252588;box-shadow:0 0 22px #ff10102b,0 16px 36px #0008}
+.hero{background:#050505!important;border-color:#351015}
+.main-panels .panel-choice{backdrop-filter:none;background:#050505}
+.games-choice{border-color:#351015}
+.code-choice{border-color:#551018;box-shadow:0 0 18px #ff101018,0 16px 36px #0008}
 </style></head><body><div class="scene"><div class="moon"></div><div class="mountain"></div><div class="mountain m2"></div><div class="forest"></div><div class="campfire">🔥</div><div class="cabin">🏕️</div></div><canvas id="menuCodeCanvas" aria-hidden="true"></canvas><main class="wrap">
 <div class="visitor-counter" id="visitorCounter">👥 Гравці: —</div>
 <div class="brand">VOLLEYBALL STARS • GAME CENTER</div>
@@ -109,32 +112,57 @@
 <div class="system-footer">CONNECTION ESTABLISHED • ENCRYPTED SESSION</div>
 </div>
 </section><script>
-(()=>{const canvas=document.getElementById("menuCodeCanvas");if(!canvas)return;const ctx=canvas.getContext("2d");const snippets=["const system = 'ONLINE';","function startProgram() {","  let access = true;","if (user.status === 'active') {","  console.log('WELCOME');","  return connection;","class MainMenu extends App {","  this.code = '888S888';","const redEye = document.querySelector();","while (system.running) {","  renderNextFrame();","}","// ACCESS GRANTED","import { games } from './main.js';","const signal = 'CONNECTED';","  color: #ff3038;","}"];let columns=[];const resize=()=>{const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.max(2,Math.floor(innerWidth/210));columns=Array.from({length:count},(_,i)=>({x:10+i*innerWidth/count,y:8,lines:[],target:snippets[Math.floor(Math.random()*snippets.length)],char:0,last:0,delay:42,speed:19}));};const draw=now=>{ctx.clearRect(0,0,innerWidth,innerHeight);for(const col of columns){if(now-col.last>col.delay){col.char=Math.min(col.char+1,col.target.length);col.last=now;if(col.char>=col.target.length){col.lines.push(col.target);col.target=snippets[Math.floor(Math.random()*snippets.length)];col.char=0;}}const maxLines=Math.ceil(innerHeight/col.speed)+2;col.lines=col.lines.slice(-maxLines);ctx.font="13px ui-monospace,monospace";ctx.textBaseline="top";for(let i=0;i<col.lines.length;i++){ctx.fillStyle="#d92332";ctx.shadowColor="#ff1828";ctx.shadowBlur=6;ctx.fillText(col.lines[i],col.x,col.y+i*col.speed,innerWidth/columns.length-16);}ctx.fillStyle="#ff7379";ctx.shadowColor="#ff1828";ctx.shadowBlur=9;ctx.fillText(col.target.slice(0,col.char),col.x,col.y+col.lines.length*col.speed,innerWidth/columns.length-16);ctx.shadowBlur=0;col.y+=.28;if(col.y+col.lines.length*col.speed>innerHeight-12){col.y=8;col.lines=[];}}requestAnimationFrame(draw);};resize();addEventListener("resize",resize);requestAnimationFrame(draw);})();
-window.Telegram?.WebApp?.ready();
-window.Telegram?.WebApp?.expand();
-(async()=>{
-  const counter=document.getElementById("visitorCounter");
-  const initData=window.Telegram?.WebApp?.initData;
-  if(!initData){counter.textContent="👥 Відкрий у Telegram";return;}
-  try{
-    const visitResponse=await fetch("https://cool-bird-0a63.stackovalenko.workers.dev/",{
-      method:"POST",
-      headers:{"Content-Type":"text/plain;charset=UTF-8"},
-      body:JSON.stringify({initData})
-    });
-    const responseText=await visitResponse.text();
-    let visit;
-    try{visit=JSON.parse(responseText);}catch(parseError){throw new Error("JSON: "+responseText.slice(0,70));}
-    if(!visitResponse.ok) throw new Error("HTTP "+visitResponse.status+": "+(visit.error||"помилка сервера"));
-    if(typeof visit.total!=="number") throw new Error("У відповіді немає числа total");
-    counter.textContent="👥 Гравці: "+visit.total.toLocaleString("uk-UA");
-  }catch(error){
-    const reason=String(error?.message||error||"невідома помилка").slice(0,65);
-    counter.textContent="👥 Помилка: "+reason;
-    console.error("Visitor counter:",error);
+(()=>{
+ const canvas=document.getElementById("menuCodeCanvas");if(!canvas)return;
+ const ctx=canvas.getContext("2d");
+ const lines=[
+ "const system = 'ONLINE';",
+ "function startProgram() {",
+ "  let access = true;",
+ "  console.log('WELCOME');",
+ "}",
+ "const redEye = document.querySelector('#eye');",
+ "if (user.status === 'active') {",
+ "  connectToServer();",
+ "}",
+ "class MainMenu extends App {",
+ "  render() { return this.code; }",
+ "}",
+ "const signal = 'CONNECTED';",
+ "// ACCESS GRANTED",
+ "import { games } from './main.js';",
+ "while (system.running) {",
+ "  renderNextFrame();",
+ "}"
+ ];
+ let rows=[],lineIndex=0,charIndex=0,last=0,waitUntil=0;
+ const resize=()=>{
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+ };
+ const draw=now=>{
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  const x=Math.max(12,innerWidth*.57), top=34, lineH=20;
+  const maxRows=Math.max(5,Math.floor((innerHeight-top-18)/lineH));
+  ctx.font="13px ui-monospace, SFMono-Regular, monospace";
+  ctx.textBaseline="top";
+  ctx.fillStyle="#e33b45";ctx.shadowColor="#ff1828";ctx.shadowBlur=5;
+  rows.slice(-maxRows).forEach((line,i)=>ctx.fillText(line,x,top+i*lineH,innerWidth-x-10));
+  const current=lines[lineIndex];
+  ctx.fillStyle="#ff737b";ctx.shadowBlur=8;
+  ctx.fillText(current.slice(0,charIndex),x,top+Math.min(rows.length,maxRows-1)*lineH,innerWidth-x-10);
+  ctx.shadowBlur=0;
+  if(now-last>48&&now>waitUntil){
+   last=now;
+   if(charIndex<current.length){charIndex++;}
+   else{rows.push(current);lineIndex=(lineIndex+1)%lines.length;charIndex=0;waitUntil=now+230;}
+   if(rows.length>maxRows){rows=rows.slice(rows.length-maxRows);}
   }
-})();;
-</script>
+  requestAnimationFrame(draw);
+ };
+ resize();window.addEventListener("resize",resize);requestAnimationFrame(draw);
+})();</script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
