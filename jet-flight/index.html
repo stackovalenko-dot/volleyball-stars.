@@ -14,7 +14,7 @@
 #hint{position:fixed;bottom:174px;left:0;right:0;text-align:center;color:#e5f4ff;font-size:11px;text-shadow:0 2px 5px #000;pointer-events:none}
 </style></head>
 <body><div id="game"></div>
-<div class="hud"><div class="stat"><small>JET FLIGHT</small><b id="speed">620</b> <small style="display:inline">КМ/ГОД</small></div><div class="right"><div class="stat"><small>ВИСОТА</small><b id="alt">120</b><small style="display:inline"> М</small></div><div class="stat"><small>ДИСТАНЦІЯ</small><b id="dist">0.0</b><small style="display:inline"> КМ</small></div></div></div>
+<div class="hud"><div class="stat"><small>JET FLIGHT</small><b id="speed">620</b> <small style="display:inline">КМ/ГОД</small></div><div class="right"><div class="stat"><small>ВИСОТА</small><b id="alt">120</b><small style="display:inline"> М</small></div><div class="stat"><small>КІЛЬЦЯ</small><b id="dist">0</b><small style="display:inline"> / 18</small></div></div></div>
 <div id="hint">Рухай кружечок: вліво / вправо — поворот, вперед / назад — висота</div>
 <div id="joystick"><div id="stick"></div></div>
 <div class="controls"><div class="cluster"><button class="boost" id="boost">TURBO</button></div></div>
@@ -103,7 +103,7 @@ zone.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveStick(e)
 const bb=document.getElementById('boost');bb.addEventListener('pointerdown',e=>{e.preventDefault();boosting=true;bb.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bb.addEventListener(ev,()=>boosting=false));
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')joyX=-1;if(e.key==='ArrowRight'||e.key==='d')joyX=1;if(e.key==='ArrowUp'||e.key==='w')joyY=-1;if(e.key==='ArrowDown'||e.key==='s')joyY=1;if(e.code==='Space')boosting=true});
 addEventListener('keyup',e=>{if(['ArrowLeft','a','ArrowRight','d'].includes(e.key))joyX=0;if(['ArrowUp','w','ArrowDown','s'].includes(e.key))joyY=0;if(e.code==='Space')boosting=false});
-document.getElementById('start').onclick=()=>{active=true;distance=0;passed=0;speed=620;jet.position.set(0,1.5,4);jet.rotation.set(0,0,0);world.position.z=0;gates.forEach((g,i)=>{g.position.set((Math.random()-.5)*13,1+Math.random()*8,-140-i*145);});document.getElementById('dist').textContent='0.0';overlay.style.display='none';};
+document.getElementById('start').onclick=()=>{active=true;distance=0;passed=0;speed=620;jet.position.set(0,1.5,4);jet.rotation.set(0,0,0);world.position.z=0;gates.forEach((g,i)=>{g.userData.passed=false;g.position.set((Math.random()-.5)*13,1+Math.random()*8,-140-i*145);});document.getElementById('dist').textContent='0.0';overlay.style.display='none';};
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
  const p=waterGeo.attributes.position;for(let i=0;i<p.count;i++){const x=baseWater[i*3],z=baseWater[i*3+2];p.setY(i,Math.sin(x*.045+elapsed*1.8)*.28+Math.sin(z*.025+elapsed*1.15)*.2+Math.sin((x+z)*.018+elapsed)*.12);}p.needsUpdate=true;waterGeo.computeVertexNormals();
