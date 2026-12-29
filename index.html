@@ -190,35 +190,4 @@ body:before{display:none!important}
  function stopMatrix(){const c=$("matrixCanvas");if(c._stop)c._stop();}
  renderCode();
 })();
-</script>
-<script>
-(async()=>{
-  const counter=document.getElementById("visitorCounter");
-  const api="https://cool-bird-0a63.stackovalenko.workers.dev";
-  const show=n=>{if(counter)counter.textContent="👥 Гравці: "+Number(n||0).toLocaleString("uk-UA");};
-  const readStats=async()=>{
-    const r=await fetch(api+"/stats",{cache:"no-store"});
-    if(!r.ok)throw new Error("stats");
-    const d=await r.json();show(d.visitors);
-  };
-  try{
-    const tg=window.Telegram&&window.Telegram.WebApp;
-    if(tg)tg.ready();
-    if(tg&&tg.initData){
-      const r=await fetch(api+"/visit",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({initData:tg.initData})
-      });
-      if(!r.ok)throw new Error("visit");
-      const d=await r.json();show(d.visitors);
-    }else{
-      await readStats();
-    }
-  }catch(e){
-    try{await readStats();}catch(_){}
-    console.warn("Не вдалося оновити лічильник відвідувачів",e);
-  }
-})();
-</script>
-</body></html>
+</script></body></html>
