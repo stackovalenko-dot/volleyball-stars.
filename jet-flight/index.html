@@ -8,14 +8,16 @@
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071522;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%}
 .hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none;gap:8px}.stat{padding:9px 12px;border:1px solid #ffffff35;border-radius:13px;background:#061522aa;backdrop-filter:blur(8px);font-weight:900;text-shadow:0 2px 6px #000}.stat small{display:block;font-size:10px;letter-spacing:1px;color:#b9d4e4}.stat b{font-size:20px;font-variant-numeric:tabular-nums}.right{display:flex;gap:7px}.right .stat{min-width:83px}
 #message{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#06152266,#061522bb);padding:22px;text-align:center}.panel{width:min(440px,100%);padding:25px 20px;border:1px solid #ffffff35;border-radius:24px;background:#071a2add;box-shadow:0 20px 70px #0009;backdrop-filter:blur(12px)}h1{font-size:32px;line-height:1;margin:0 0 10px;letter-spacing:1px}.sub{color:#c4d8e5;font-size:14px;line-height:1.5;margin:0 0 18px}.start{border:0;border-radius:14px;padding:14px 28px;background:linear-gradient(120deg,#37b9ef,#1764c9);color:white;font-size:17px;font-weight:1000;box-shadow:0 8px 25px #0878d977}.terms{font-size:11px;color:#9db8c9;margin-top:16px;line-height:1.6}
-.controls{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}.cluster{display:flex;gap:12px;pointer-events:auto}.ctrl{width:66px;height:62px;border-radius:18px;border:1px solid #ffffff66;background:#071a2dbb;color:#fff;font-size:28px;font-weight:900;backdrop-filter:blur(9px);box-shadow:0 7px 20px #0007;touch-action:none}.ctrl:active{background:#1686c9}.boost{font-size:12px;background:#7c3b17cc;border-color:#ffc17b}
-#hint{position:fixed;bottom:94px;left:0;right:0;text-align:center;color:#e5f4ff;font-size:11px;text-shadow:0 2px 5px #000;pointer-events:none}
-@media(min-width:700px){.ctrl{width:76px;height:70px}}
+.controls{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:flex-end;padding:0 24px;pointer-events:none}.cluster{display:flex;pointer-events:auto}.boost{width:72px;height:72px;border-radius:50%;border:1px solid #ffc17b99;background:#7c3b17cc;color:#fff;font-size:12px;font-weight:900;backdrop-filter:blur(9px);box-shadow:0 7px 20px #0007;touch-action:none}
+#joystick{position:fixed;left:24px;bottom:max(22px,env(safe-area-inset-bottom));width:142px;height:142px;border-radius:50%;border:2px solid #ffffff65;background:radial-gradient(circle,#ffffff1c,#071a2d88);box-shadow:inset 0 0 22px #0005,0 8px 24px #0006;backdrop-filter:blur(5px);touch-action:none;pointer-events:auto}
+#stick{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;border:2px solid #ffffffaa;background:linear-gradient(145deg,#b8eaffdd,#1979bddd);box-shadow:0 4px 15px #0008;pointer-events:none}
+#hint{position:fixed;bottom:174px;left:0;right:0;text-align:center;color:#e5f4ff;font-size:11px;text-shadow:0 2px 5px #000;pointer-events:none}
 </style></head>
 <body><div id="game"></div>
 <div class="hud"><div class="stat"><small>JET FLIGHT</small><b id="speed">620</b> <small style="display:inline">КМ/ГОД</small></div><div class="right"><div class="stat"><small>ВИСОТА</small><b id="alt">120</b><small style="display:inline"> М</small></div><div class="stat"><small>ДИСТАНЦІЯ</small><b id="dist">0.0</b><small style="display:inline"> КМ</small></div></div></div>
-<div id="hint">Тримай ◀ ▶ щоб повертати літак · TURBO — прискорення</div>
-<div class="controls"><div class="cluster"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="cluster"><button class="ctrl boost" id="boost">TURBO</button></div></div>
+<div id="hint">Рухай кружечок: вліво / вправо — поворот, вперед / назад — висота</div>
+<div id="joystick"><div id="stick"></div></div>
+<div class="controls"><div class="cluster"><button class="boost" id="boost">TURBO</button></div></div>
 <div id="message"><div class="panel"><h1>JET FLIGHT 3D</h1><p class="sub">Керуй винищувачем над містами, річками та гірськими ущелинами. Пролітай крізь хмари й насолоджуйся реалістичним 3D-світом.</p><button class="start" id="start">ПОЧАТИ ПОЛІТ</button><div class="terms">Shape Grammar · Gerstner Waves · Atmospheric Scattering<br>Hydraulic Erosion · Texture Splatting · Volumetric Clouds</div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
@@ -78,23 +80,28 @@ function cloud(x,y,z,scale){
 }
 for(let i=0;i<30;i++)cloud((Math.random()-.5)*180,14+Math.random()*45,-i*65-40,3+Math.random()*6);
 const sunBall=new THREE.Mesh(new THREE.SphereGeometry(13,20,16),new THREE.MeshBasicMaterial({color:0xffe2b0}));sunBall.position.set(-170,120,-700);scene.add(sunBall);
-let active=false,steer=0,boosting=false,elapsed=0,distance=0,speed=620;
-const keys={left:false,right:false};
-function bind(id,key){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>keys[key]=false));}
-bind('left','left');bind('right','right');
+let active=false,steer=0,pitch=0,boosting=false,elapsed=0,distance=0,speed=620;
+const zone=document.getElementById('joystick'),knob=document.getElementById('stick');let joyPointer=null,joyX=0,joyY=0;
+function moveStick(e){const r=zone.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),max=r.width*.34,len=Math.hypot(dx,dy),k=len>max?max/len:1;joyX=THREE.MathUtils.clamp(dx*k/max,-1,1);joyY=THREE.MathUtils.clamp(dy*k/max,-1,1);knob.style.transform=`translate(${dx*k}px,${dy*k}px)`;}
+function resetStick(){joyPointer=null;joyX=0;joyY=0;knob.style.transform='translate(0px,0px)';}
+zone.addEventListener('pointerdown',e=>{e.preventDefault();if(joyPointer!==null)return;joyPointer=e.pointerId;zone.setPointerCapture(e.pointerId);moveStick(e)});
+zone.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)moveStick(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>zone.addEventListener(ev,e=>{if(e.pointerId===joyPointer)resetStick()}));
 const bb=document.getElementById('boost');bb.addEventListener('pointerdown',e=>{e.preventDefault();boosting=true;bb.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bb.addEventListener(ev,()=>boosting=false));
-addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.code==='Space')boosting=true});
-addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.code==='Space')boosting=false});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')joyX=-1;if(e.key==='ArrowRight'||e.key==='d')joyX=1;if(e.key==='ArrowUp'||e.key==='w')joyY=-1;if(e.key==='ArrowDown'||e.key==='s')joyY=1;if(e.code==='Space')boosting=true});
+addEventListener('keyup',e=>{if(['ArrowLeft','a','ArrowRight','d'].includes(e.key))joyX=0;if(['ArrowUp','w','ArrowDown','s'].includes(e.key))joyY=0;if(e.code==='Space')boosting=false});
 document.getElementById('start').onclick=()=>{active=true;document.getElementById('message').style.display='none';};
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
  const p=waterGeo.attributes.position;for(let i=0;i<p.count;i++){const x=baseWater[i*3],z=baseWater[i*3+2];p.setY(i,Math.sin(x*.045+elapsed*1.8)*.28+Math.sin(z*.025+elapsed*1.15)*.2+Math.sin((x+z)*.018+elapsed)*.12);}p.needsUpdate=true;waterGeo.computeVertexNormals();
  if(active){
   speed=THREE.MathUtils.damp(speed,boosting?920:650,1.3,dt);distance+=speed*dt/3600;
-  steer=THREE.MathUtils.damp(steer,(keys.left?-1:0)+(keys.right?1:0),5,dt);
+  steer=THREE.MathUtils.damp(steer,joyX,5,dt);
+  pitch=THREE.MathUtils.damp(pitch,-joyY,4,dt);
   jet.position.x=THREE.MathUtils.clamp(jet.position.x+steer*dt*15,-10,10);
+  jet.position.y=THREE.MathUtils.clamp(jet.position.y+pitch*dt*5,.2,8);
   jet.rotation.z=THREE.MathUtils.damp(jet.rotation.z,-steer*.32,4,dt);
-  jet.rotation.x=THREE.MathUtils.damp(jet.rotation.x,Math.sin(elapsed*1.2)*.025,2,dt);
+  jet.rotation.x=THREE.MathUtils.damp(jet.rotation.x,pitch*.12+Math.sin(elapsed*1.2)*.015,2,dt);
   camera.position.x=THREE.MathUtils.damp(camera.position.x,jet.position.x*.42,2,dt);camera.position.y=THREE.MathUtils.damp(camera.position.y,jet.position.y+4,2,dt);camera.lookAt(jet.position.x*.35,1,-26);
   world.position.z=(world.position.z+speed*dt*.42)%2210;
   const alt=120+Math.round((jet.position.y-1.5)*12+Math.sin(elapsed)*5);
