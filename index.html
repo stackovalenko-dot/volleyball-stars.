@@ -65,7 +65,7 @@ body:before{display:none!important}
 .games-choice{border-color:#351015}
 .code-choice{border-color:#551018;box-shadow:0 0 18px #ff101018,0 16px 36px #0008}
 </style></head><body><div class="scene"><div class="moon"></div><div class="mountain"></div><div class="mountain m2"></div><div class="forest"></div><div class="campfire">🔥</div><div class="cabin">🏕️</div></div><canvas id="menuCodeCanvas" aria-hidden="true"></canvas><main class="wrap">
-<div class="visitor-counter" id="visitorCounter">👥 Гравці: —</div>
+<div class="visitor-counter" id="visitorCounter">👥 Кількість заходів: —</div>
 <div class="brand">VOLLEYBALL STARS • GAME CENTER</div>
 <section class="hero"><div class="art"><span>🏐</span><span>🧩</span><span>♟️</span><span>🌲</span><span>🚗</span><span>❌</span></div><div class="title">GAME CENTER</div><p class="desc">Обери потрібний розділ</p></section>
 <nav class="main-panels" aria-label="Розділи">
@@ -195,7 +195,7 @@ body:before{display:none!important}
 (async()=>{
   const counter=document.getElementById("visitorCounter");
   const api="https://cool-bird-0a63.stackovalenko.workers.dev";
-  const show=n=>{if(counter)counter.textContent="👥 Гравці: "+Number(n||0).toLocaleString("uk-UA");};
+  const show=n=>{if(counter)counter.textContent="👥 Кількість заходів: "+Number(n||0).toLocaleString("uk-UA");};
   try{
     const r=await fetch(api+"/visit",{method:"POST",cache:"no-store"});
     if(!r.ok)throw new Error("visit");
