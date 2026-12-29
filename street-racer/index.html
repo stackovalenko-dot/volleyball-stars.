@@ -98,9 +98,9 @@ car(playerX,playerY,selectedColor,true,steerAngle);
  playerX=Math.max(center-half*.78,Math.min(center+half*.78,playerX));
  steerAngle+=(steerInput*.16-steerAngle)*Math.min(1,.18*dt);
  spawn+=dt;
- const spawnInterval=score<100?82:score<300?72:64;
+ const spawnInterval=score<100?42:score<300?36:30;
  if(spawn>spawnInterval){
-  const available=[0,1,2].filter(v=>!traffic.some(t=>t.lane===v&&t.y<Math.max(150,h*.24)));
+  const available=[0,1,2].filter(v=>!traffic.some(t=>t.lane===v&&t.y<Math.max(130,h*.17)));
   if(available.length){
    spawn=0;
    let pool=available;
