@@ -146,7 +146,7 @@ let prankFrame=0;
 prankStart.addEventListener('click',()=>{
  cancelAnimationFrame(prankFrame);transfer.style.display='flex';transferTitle.textContent='ПЕРЕНОСИМО ДАНІ...';transferMessage.textContent='';transferClose.style.display='none';progressFill.style.width='0%';progressText.textContent='0%';prankStart.disabled=true;
  const duration=12000,started=performance.now();
- function progress(now){const value=Math.min(100,((now-started)/duration)*100);progressFill.style.width=value+'%';progressText.textContent=Math.floor(value)+'%';if(value<100){prankFrame=requestAnimationFrame(progress)}else{transferTitle.textContent='ОПЕРАЦІЮ ЗАВЕРШЕНО';transferMessage.textContent='ДАНІ ПЕРЕНЕСЕНО. ВАС ЗЛАМАЛИ! 😈';setTimeout(()=>{if(transfer.style.display!=='none')transferMessage.textContent='ЖАРТ! 😄 ЖОДНІ ДАНІ НЕ ЗБИРАЛИСЯ Й НЕ ПЕРЕДАВАЛИСЯ.'},2200);transferClose.style.display='block';prankStart.disabled=false}}
+ function progress(now){const value=Math.min(100,((now-started)/duration)*100);progressFill.style.width=value+'%';progressText.textContent=Math.floor(value)+'%';if(value<100){prankFrame=requestAnimationFrame(progress)}else{transferTitle.textContent='ОПЕРАЦІЮ ЗАВЕРШЕНО';transferMessage.textContent='ВАС ЗЛАМАЛИ! 😈';transferClose.style.display='block';prankStart.disabled=false}}
  prankFrame=requestAnimationFrame(progress);
 });
 transferClose.addEventListener('click',()=>{cancelAnimationFrame(prankFrame);transfer.style.display='none'});
