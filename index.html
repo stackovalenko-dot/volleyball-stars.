@@ -64,6 +64,10 @@ body:before{display:none!important}
 .main-panels .panel-choice{backdrop-filter:none;background:#050505}
 .games-choice{border-color:#351015}
 .code-choice{border-color:#551018;box-shadow:0 0 18px #ff101018,0 16px 36px #0008}
+.woman-choice{display:flex;width:min(100%,360px);min-height:clamp(92px,14svh,120px);margin:8px auto 0;background:linear-gradient(145deg,#5a203fee,#170914ee);border-color:#e879b2;box-shadow:0 0 18px #ff69b422,0 12px 28px #0008}
+.woman-choice .panel-icon{font-size:clamp(28px,6vw,40px)}
+.woman-choice strong{font-size:clamp(15px,3vw,20px)}
+@media(max-height:650px){.woman-choice{min-height:78px;margin-top:5px}.woman-choice .panel-icon{font-size:25px}.woman-choice strong{font-size:13px}.woman-choice small,.woman-choice .lock-label{font-size:8px}}
 
 /* Fit the opening menu to the Telegram viewport without scrolling */
 html,body{width:100%;height:100%;min-height:100%;overflow:hidden}
@@ -102,6 +106,7 @@ body{display:block;padding:0;overflow:hidden}
 <button class="panel-choice games-choice" id="gamesChoice"><span class="panel-icon">🎮</span><strong>ІГРИ</strong><small>Усі доступні ігри</small></button>
 <button class="panel-choice code-choice" id="codeChoice"><span class="panel-icon">⌨️</span><strong>PROGRAMMING</strong><small>Секретний розділ</small><span class="lock-label">🔒 ACCESS CODE</span></button>
 </nav>
+<button class="panel-choice woman-choice" id="womanChoice" type="button"><span class="panel-icon">💌</span><strong>ДЛЯ ЖІНКИ</strong><small>Особлива листівка</small><span class="lock-label">🔒 ACCESS CODE</span></button>
 <section class="games-section" id="gamesSection" hidden>
 <div class="section-head"><h2>🎮 ІГРИ</h2><button class="back-button" id="gamesBack">← Назад</button></div>
 <div class="grid">
@@ -198,16 +203,17 @@ body{display:block;padding:0;overflow:hidden}
  const $=id=>document.getElementById(id);
  const main=$("gamesChoice").closest("main");
  const games=$("gamesSection"), pass=$("passwordScreen"), programming=$("programmingScreen");
- let entered="";
- const renderCode=()=>{$("codeDisplay").textContent=(entered.padEnd(7,"_").split("").join(" "));};
+ let entered="",passwordPurpose="programming";
+ const renderCode=()=>{$("codeDisplay").textContent=(entered.padEnd(8,"_").split("").join(" "));};
  const showHome=()=>{programming.hidden=true;main.hidden=false;games.hidden=true;pass.hidden=true;entered="";renderCode();$("accessError").textContent="";};
- $("gamesChoice").addEventListener("click",()=>{games.hidden=false;pass.hidden=true;$("gamesChoice").hidden=true;$("codeChoice").hidden=true;});
- $("gamesBack").addEventListener("click",()=>{games.hidden=true;$("gamesChoice").hidden=false;$("codeChoice").hidden=false;});
- $("codeChoice").addEventListener("click",()=>{games.hidden=true;$("gamesChoice").hidden=true;$("codeChoice").hidden=true;pass.hidden=false;entered="";renderCode();});
- $("passwordBack").addEventListener("click",()=>{pass.hidden=true;$("gamesChoice").hidden=false;$("codeChoice").hidden=false;entered="";renderCode();$("accessError").textContent="";});
- $("keypad").addEventListener("click",e=>{const key=e.target.closest("button")?.dataset.key;if(!key)return;if(key==="DEL")entered=entered.slice(0,-1);else if(entered.length<7)entered+=key;renderCode();$("accessError").textContent="";});
+ $("gamesChoice").addEventListener("click",()=>{games.hidden=false;pass.hidden=true;$("gamesChoice").hidden=true;$("codeChoice").hidden=true;$("womanChoice").hidden=true;});
+ $("gamesBack").addEventListener("click",()=>{games.hidden=true;$("gamesChoice").hidden=false;$("codeChoice").hidden=false;$("womanChoice").hidden=false;});
+ $("codeChoice").addEventListener("click",()=>{passwordPurpose="programming";games.hidden=true;$("gamesChoice").hidden=true;$("codeChoice").hidden=true;$("womanChoice").hidden=true;pass.hidden=false;entered="";renderCode();});
+ $("womanChoice").addEventListener("click",()=>{passwordPurpose="postcard";games.hidden=true;$("gamesChoice").hidden=true;$("codeChoice").hidden=true;$("womanChoice").hidden=true;pass.hidden=false;entered="";renderCode();});
+ $("passwordBack").addEventListener("click",()=>{pass.hidden=true;$("gamesChoice").hidden=false;$("codeChoice").hidden=false;$("womanChoice").hidden=false;entered="";renderCode();$("accessError").textContent="";});
+ $("keypad").addEventListener("click",e=>{const key=e.target.closest("button")?.dataset.key;if(!key)return;if(key==="DEL")entered=entered.slice(0,-1);else if(entered.length<8)entered+=key;renderCode();$("accessError").textContent="";});
  $("clearCode").addEventListener("click",()=>{entered="";renderCode();$("accessError").textContent="";});
- const check=()=>{if(entered==="888S888"){pass.hidden=true;main.hidden=true;programming.hidden=false;startMatrix();}else{$("accessError").textContent="ERROR: НЕВІРНИЙ КОД";entered="";renderCode();}};
+ const check=()=>{if(passwordPurpose==="postcard"&&entered==="888SS888"){window.location.href="./code-love/";return;}if(passwordPurpose==="programming"&&entered==="888S888"){pass.hidden=true;main.hidden=true;programming.hidden=false;startMatrix();return;}$("accessError").textContent="ERROR: НЕВІРНИЙ КОД";entered="";renderCode();};
  $("submitCode").addEventListener("click",check);
  $("programBack").addEventListener("click",()=>{stopMatrix();showHome();});
  function startMatrix(){
