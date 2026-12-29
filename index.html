@@ -72,7 +72,7 @@ body{display:block;padding:0;overflow:hidden}
 .hero{margin:8px 0 10px;padding:10px}
 .main-panels{margin:clamp(8px,1.5svh,14px) auto;gap:10px;width:100%}
 .panel-choice{min-height:clamp(120px,18svh,160px)}
-.visitor-counter{top:8px;right:8px}
+.visitor-counter{top:calc(env(safe-area-inset-top) + 48px);right:8px;z-index:3}
 @media(max-height:650px){.brand{font-size:9px}.hero{margin:5px 0 7px;padding:7px}.art{font-size:24px}.title{font-size:24px}.desc{font-size:11px}.main-panels{margin:6px auto;gap:8px}.panel-choice{min-height:105px}.panel-icon{font-size:34px}.panel-choice strong{font-size:15px}.panel-choice small{font-size:9px}}
 
 </style>
