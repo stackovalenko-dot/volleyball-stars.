@@ -3,16 +3,104 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#101a25;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}body{min-height:100svh;display:grid;place-items:center;padding:18px;position:relative;overflow-x:hidden;background:linear-gradient(180deg,#101d35dd,#10251ddd),radial-gradient(ellipse at 78% 18%,#a4b6d944,transparent 28%),linear-gradient(160deg,#193c39,#0b1820 65%,#253d2b)}body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 15% 85%,#e58b3c55,transparent 22%),radial-gradient(ellipse at 82% 88%,#477b8c66,transparent 28%),repeating-linear-gradient(110deg,transparent 0 70px,#06130d22 71px 78px);}.scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:linear-gradient(180deg,transparent 52%,#07130c88)}.moon{position:absolute;right:10%;top:8%;width:78px;height:78px;border-radius:50%;background:#e7e9d7;box-shadow:0 0 45px #dce9d977}.mountain{position:absolute;bottom:18%;width:65%;height:48%;background:linear-gradient(145deg,#435a62,#182e32);clip-path:polygon(0 100%,28% 30%,43% 58%,64% 0,100% 100%);opacity:.7}.m2{right:-10%;bottom:17%;transform:scaleX(-1);opacity:.55}.forest{position:absolute;bottom:0;left:0;right:0;height:43%;background:linear-gradient(180deg,transparent,#0b2117 60%);clip-path:polygon(0 30%,5% 0,10% 32%,16% 5%,22% 38%,29% 0,36% 35%,44% 2%,52% 38%,60% 0,68% 32%,75% 2%,83% 38%,90% 0,96% 30%,100% 0,100% 100%,0 100%)}.campfire{position:absolute;bottom:9%;left:9%;font-size:58px;filter:drop-shadow(0 0 24px #ff8c36)}.cabin{position:absolute;bottom:8%;right:8%;font-size:clamp(70px,13vw,150px);filter:drop-shadow(0 8px 20px #0009)}.wrap{position:relative;z-index:1;width:min(100%,920px);text-align:center;padding-top:42px}.visitor-counter{position:absolute;top:0;right:0;padding:8px 12px;border:1px solid #ffffff45;border-radius:999px;background:#07140fcc;color:#e8f3e9;font-size:12px;font-weight:800;box-shadow:0 5px 18px #0005}.brand{font-size:11px;letter-spacing:3px;color:#d0dfd1;font-weight:900}.hero{margin:10px 0 16px;padding:13px 12px;border:1px solid #ffffff35;border-radius:22px;background:linear-gradient(145deg,#172d27dd,#07140fbb);box-shadow:0 16px 38px #0007;backdrop-filter:blur(8px)}.art{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(24px,5vw,38px);margin-bottom:3px;filter:drop-shadow(0 5px 6px #0005)}.title{font-size:clamp(25px,5vw,34px);font-weight:1000;letter-spacing:2px;margin:3px 0}.desc{color:#d0dfd1;margin:0;font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.game{text-decoration:none;color:#fff;min-height:clamp(116px,20vw,165px);padding:13px 8px;border:1px solid #ffffff4d;border-radius:18px;background:linear-gradient(145deg,#263d35eF,#0a1715eF);box-shadow:0 12px 28px #0007;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:transform .12s,border-color .12s;backdrop-filter:blur(7px)}.game:active{transform:scale(.97);border-color:#e9c77c}.emoji{font-size:clamp(30px,6vw,48px);line-height:1.1}.game strong{font-size:clamp(13px,2.4vw,17px);font-weight:900}.game span{font-size:11px;color:#c6d5c9;line-height:1.3}.game.survival{background:linear-gradient(145deg,#70513adf,#14291feF);border-color:#e3b96d;box-shadow:0 0 0 1px #e3b96d44,0 12px 30px #0008}.foot{font-size:11px;color:#b1c5b5;margin-top:13px}
 @media(min-width:650px){.game.survival{grid-column:span 2}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.game.survival{grid-column:span 1}}@media(max-width:480px){body{padding:12px}.grid{gap:8px}.game{min-height:112px;border-radius:15px}.hero{margin-bottom:11px}.game span{font-size:10px}}
-</style></head><body><div class="scene"><div class="moon"></div><div class="mountain"></div><div class="mountain m2"></div><div class="forest"></div><div class="campfire">🔥</div><div class="cabin">🏕️</div></div><main class="wrap"><div class="visitor-counter" id="visitorCounter">👥 Гравці: —</div><div class="brand">VOLLEYBALL STARS • GAME CENTER</div><section class="hero"><div class="art"><span>🏐</span><span>🧩</span><span>♟️</span><span>🌲</span><span>🚗</span><span>❌</span></div><div class="title">ІГРИ</div><p class="desc">Обирай гру та вирушай назустріч пригодам</p></section><section class="grid">
+
+[hidden]{display:none!important}
+.main-panels{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px auto;max-width:760px}
+.panel-choice{min-height:190px;border:1px solid #ffffff55;border-radius:22px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;box-shadow:0 16px 36px #0008;backdrop-filter:blur(9px);transition:transform .15s}
+.panel-choice:active{transform:scale(.97)}
+.games-choice{background:linear-gradient(145deg,#315d47ee,#0b2119ee)}
+.code-choice{background:linear-gradient(145deg,#123d2aee,#050d0bee);border-color:#35ff7866;box-shadow:0 0 22px #00ff5530,0 16px 36px #0008}
+.panel-icon{font-size:clamp(38px,8vw,58px)}
+.panel-choice strong{font-size:clamp(17px,3.4vw,24px);letter-spacing:1.5px}
+.panel-choice small{color:#d1e5d6;font-size:12px}
+.lock-label{font-size:10px;letter-spacing:2px;color:#62ff91;font-weight:900}
+.games-section{margin:18px 0 0}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}
+.section-head h2{font-size:20px;margin:0}
+.back-button{border:1px solid #ffffff55;border-radius:12px;background:#07150fe8;color:#fff;padding:10px 13px;font-weight:800;cursor:pointer}
+.password-screen{margin:20px auto 0;max-width:420px}
+.password-card{padding:22px 18px;border:1px solid #4cff8b77;border-radius:22px;background:linear-gradient(150deg,#071b13f5,#020807f5);box-shadow:0 0 28px #00ff4c22,0 18px 45px #0009}
+.lock-art{font-size:42px}.terminal-label{color:#62ff91;font:800 11px ui-monospace,monospace;letter-spacing:2px}
+.password-card h2{font-size:17px;letter-spacing:1px;margin:12px 0}
+.code-display{font:900 25px ui-monospace,monospace;letter-spacing:7px;color:#6aff91;background:#010604;border:1px solid #1e6d3b;border-radius:12px;padding:15px 5px;margin:16px 0;text-shadow:0 0 12px #39ff73;min-height:60px}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keypad button,.password-actions button{border:1px solid #286c43;border-radius:11px;background:#0c2819;color:#dffff0;padding:13px;font:800 18px ui-monospace,monospace;cursor:pointer}
+.keypad button:active,.password-actions button:active{background:#1a5831}
+.access-error{min-height:20px;color:#ff5555;font:900 12px ui-monospace,monospace;letter-spacing:1px;margin:10px 0}
+.password-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.password-actions button{font-size:13px}
+.password-actions button:last-child{background:#174b2a;color:#83ffa8}
+.password-back{margin-top:14px}
+.programming-screen{position:fixed;inset:0;z-index:10;overflow:auto;background:#010503;color:#b9ffc9;padding:clamp(14px,3vw,30px);font-family:ui-monospace,SFMono-Regular,monospace}
+#matrixCanvas{position:fixed;inset:0;width:100%;height:100%;opacity:.52;pointer-events:none}
+.hacker-atmosphere{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.spider{position:absolute;filter:drop-shadow(0 0 12px #24ff5a);opacity:.72}
+.spider-one{top:9%;left:5%;font-size:clamp(32px,7vw,70px)}
+.spider-two{top:18%;right:7%;font-size:clamp(38px,8vw,76px);color:#39ff6a}
+.spider-three{bottom:8%;left:12%;font-size:clamp(30px,6vw,58px)}
+.giant-eye{position:absolute;top:25%;right:8%;width:clamp(110px,22vw,230px);height:clamp(75px,14vw,145px);display:grid;place-items:center;filter:drop-shadow(0 0 20px #ff1010aa);opacity:.76}
+.eye-shape{width:100%;height:100%;border:5px solid #d21d28;border-radius:75% 15%;transform:rotate(45deg);display:grid;place-items:center;background:#180306;box-shadow:inset 0 0 25px #ff001d55,0 0 24px #ff001d55}
+.eye-iris{width:48%;height:65%;border-radius:50%;background:radial-gradient(circle,#050000 0 20%,#fa1428 23% 48%,#71000d 70%);display:grid;place-items:center;box-shadow:0 0 20px #ff001d}
+.eye-pupil{width:28%;height:80%;border-radius:50%;background:#020000}
+.program-content{position:relative;z-index:1;max-width:900px;margin:0 auto;min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.program-top{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.program-title{font-size:clamp(30px,7vw,64px);letter-spacing:3px;color:#70ff91;text-shadow:0 0 10px #00ff4c,0 0 28px #00ff4c66;margin:50px 0 6px}
+.program-title span{animation:blink 1s steps(2) infinite}
+.program-subtitle{font-size:11px;letter-spacing:4px;color:#a5d8b2;margin:0 0 38px}
+.program-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(100%,620px)}
+.program-card{min-height:170px;padding:20px 12px;border:1px solid #39ff7766;border-radius:17px;background:#03140ddd;color:#baffc9;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;box-shadow:0 0 20px #00ff4c18;backdrop-filter:blur(5px)}
+.program-card span{font-size:42px}.program-card strong{font-size:17px;letter-spacing:2px}.program-card small{font-size:11px;color:#9ac7a5}
+.system-footer{margin-top:38px;color:#4fa96b;font-size:10px;letter-spacing:2px}
+@keyframes blink{to{opacity:0}}
+@media(max-width:480px){.main-panels{gap:9px}.panel-choice{min-height:155px;border-radius:17px}.panel-choice small{font-size:10px}.program-grid{gap:9px}.program-card{min-height:145px;padding:14px 8px}.program-card strong{font-size:14px}.giant-eye{top:18%;right:3%;opacity:.48}}
+</style></head><body><div class="scene"><div class="moon"></div><div class="mountain"></div><div class="mountain m2"></div><div class="forest"></div><div class="campfire">🔥</div><div class="cabin">🏕️</div></div><main class="wrap">
+<div class="visitor-counter" id="visitorCounter">👥 Гравці: —</div>
+<div class="brand">VOLLEYBALL STARS • GAME CENTER</div>
+<section class="hero"><div class="art"><span>🏐</span><span>🧩</span><span>♟️</span><span>🌲</span><span>🚗</span><span>❌</span></div><div class="title">GAME CENTER</div><p class="desc">Обери потрібний розділ</p></section>
+<nav class="main-panels" aria-label="Розділи">
+<button class="panel-choice games-choice" id="gamesChoice"><span class="panel-icon">🎮</span><strong>ІГРИ</strong><small>Усі доступні ігри</small></button>
+<button class="panel-choice code-choice" id="codeChoice"><span class="panel-icon">⌨️</span><strong>PROGRAMMING</strong><small>Секретний розділ</small><span class="lock-label">🔒 ACCESS CODE</span></button>
+</nav>
+<section class="games-section" id="gamesSection" hidden>
+<div class="section-head"><h2>🎮 ІГРИ</h2><button class="back-button" id="gamesBack">← Назад</button></div>
+<div class="grid">
 <a class="game" href="./volleyball-stars/"><div class="emoji">🏐</div><strong>Волейбол</strong><span>Грай проти бота</span></a>
 <a class="game" href="./tetris/"><div class="emoji">🧩</div><strong>Тетріс</strong><span>Складай лінії</span></a>
 <a class="game" href="./checkers/"><div class="emoji">♟️</div><strong>Шашки</strong><span>Зіграй проти комп'ютера</span></a>
 <a class="game survival" href="./survival/"><div class="emoji">🌲</div><strong>Survival</strong><span>Досліджуй світ і виживай</span></a>
 <a class="game" href="./street-racer/"><div class="emoji">🚗</div><strong>Гонки</strong><span>Об’їжджай машини та набирай очки</span></a>
 <a class="game" href="./tic-tac-toe/"><div class="emoji">❌⭕</div><strong>Хрестики-нулики</strong><span>Зіграй проти бота</span></a>
-<a class="game" href="./eye-tracker/"><div class="emoji">👁️</div><strong>RED EYE</strong><span>Око стежить за рухом голови</span></a>
-<a class="game" href="./code-love/"><div class="emoji">🌹</div><strong>Code Love</strong><span>Відкрий листівку з кодів</span></a>
-</section><div class="foot">Вісім ігор · Один Game Center</div></main><script>
+</div>
+</section>
+<section class="password-screen" id="passwordScreen" hidden>
+<div class="password-card">
+<div class="lock-art">🔐</div><div class="terminal-label">SECURE ACCESS SYSTEM</div><h2>ВВЕДІТЬ КОД ДОСТУПУ</h2>
+<div class="code-display" id="codeDisplay" aria-live="polite">_ _ _ _ _ _ _</div>
+<div class="keypad" id="keypad">
+<button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button>
+<button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button>
+<button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button>
+<button type="button" data-key="S">S</button><button type="button" data-key="0">0</button><button type="button" data-key="DEL">⌫</button>
+</div>
+<p class="access-error" id="accessError" role="status"></p>
+<div class="password-actions"><button type="button" id="clearCode">ОЧИСТИТИ</button><button type="button" id="submitCode">ENTER ↵</button></div>
+<button class="back-button password-back" id="passwordBack">← Назад</button>
+</div>
+</section>
+</main>
+<section class="programming-screen" id="programmingScreen" hidden>
+<canvas id="matrixCanvas"></canvas>
+<div class="hacker-atmosphere" aria-hidden="true"><span class="spider spider-one">🕷️</span><span class="spider spider-two">🕸️</span><span class="spider spider-three">🕷️</span><div class="giant-eye"><div class="eye-shape"><div class="eye-iris"><div class="eye-pupil"></div></div></div></div></div>
+<div class="program-content">
+<div class="program-top"><div class="terminal-label">● SYSTEM ONLINE / ACCESS GRANTED</div><button class="back-button" id="programBack">← Головне меню</button></div>
+<h1 class="program-title">PROGRAMMING<span>_</span></h1><p class="program-subtitle">WELCOME TO THE DARK SIDE</p>
+<div class="program-grid">
+<a class="program-card" href="./eye-tracker/"><span>👁️</span><strong>RED EYE</strong><small>Око стежить за рухом голови</small></a>
+<a class="program-card" href="./code-love/"><span>🌹</span><strong>CODE LOVE</strong><small>Відкрий листівку з кодів</small></a>
+</div>
+<div class="system-footer">CONNECTION ESTABLISHED • ENCRYPTED SESSION</div>
+</div>
+</section><script>
 window.Telegram?.WebApp?.ready();
 window.Telegram?.WebApp?.expand();
 (async()=>{
@@ -37,4 +125,32 @@ window.Telegram?.WebApp?.expand();
     console.error("Visitor counter:",error);
   }
 })();;
+</script>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ const main=$("gamesChoice").closest("main");
+ const games=$("gamesSection"), pass=$("passwordScreen"), programming=$("programmingScreen");
+ let entered="";
+ const renderCode=()=>{$("codeDisplay").textContent=(entered.padEnd(7,"_").split("").join(" "));};
+ const showHome=()=>{programming.hidden=true;main.hidden=false;games.hidden=true;pass.hidden=true;entered="";renderCode();$("accessError").textContent="";};
+ $("gamesChoice").addEventListener("click",()=>{games.hidden=false;pass.hidden=true;$("gamesChoice").hidden=true;$("codeChoice").hidden=true;});
+ $("gamesBack").addEventListener("click",()=>{games.hidden=true;$("gamesChoice").hidden=false;$("codeChoice").hidden=false;});
+ $("codeChoice").addEventListener("click",()=>{games.hidden=true;$("gamesChoice").hidden=true;$("codeChoice").hidden=true;pass.hidden=false;entered="";renderCode();});
+ $("passwordBack").addEventListener("click",()=>{pass.hidden=true;$("gamesChoice").hidden=false;$("codeChoice").hidden=false;entered="";renderCode();$("accessError").textContent="";});
+ $("keypad").addEventListener("click",e=>{const key=e.target.closest("button")?.dataset.key;if(!key)return;if(key==="DEL")entered=entered.slice(0,-1);else if(entered.length<7)entered+=key;renderCode();$("accessError").textContent="";});
+ $("clearCode").addEventListener("click",()=>{entered="";renderCode();$("accessError").textContent="";});
+ const check=()=>{if(entered==="888S888"){pass.hidden=true;main.hidden=true;programming.hidden=false;startMatrix();}else{$("accessError").textContent="ERROR: НЕВІРНИЙ КОД";entered="";renderCode();}};
+ $("submitCode").addEventListener("click",check);
+ $("programBack").addEventListener("click",()=>{stopMatrix();showHome();});
+ function startMatrix(){
+  const canvas=$("matrixCanvas"),ctx=canvas.getContext("2d");let drops=[],raf=0;
+  const chars="01アイウエオカキクケコサシスセソタチツテトABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const resize=()=>{const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);drops=Array(Math.ceil(innerWidth/17)).fill(1);};
+  const draw=()=>{ctx.fillStyle="rgba(0,5,2,0.09)";ctx.fillRect(0,0,innerWidth,innerHeight);ctx.fillStyle="#38ff69";ctx.font="14px monospace";for(let i=0;i<drops.length;i++){const char=chars[Math.floor(Math.random()*chars.length)];ctx.fillText(char,i*17,drops[i]*17);if(drops[i]*17>innerHeight&&Math.random()>.975)drops[i]=0;drops[i]++;}raf=requestAnimationFrame(draw);};
+  resize();addEventListener("resize",resize);canvas._resize=resize;draw();canvas._stop=()=>{cancelAnimationFrame(raf);removeEventListener("resize",resize);ctx.clearRect(0,0,canvas.width,canvas.height);};
+ }
+ function stopMatrix(){const c=$("matrixCanvas");if(c._stop)c._stop();}
+ renderCode();
+})();
 </script></body></html>
