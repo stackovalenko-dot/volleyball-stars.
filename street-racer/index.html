@@ -66,7 +66,7 @@ ctx.strokeStyle='#ffffff30';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-cw*.40
 if(type==='suv'){ctx.fillStyle='#202a32';ctx.beginPath();ctx.arc(cw*.31,ch*.31,cw*.035,0,Math.PI*2);ctx.fill();}
 
 ctx.restore();
-}function roadCenter(y){const p=y/Math.max(1,h);return w*.5+Math.sin(p*3.1)*w*.17+Math.sin(p*7.4+0.55)*w*.035}
+}function roadCenter(y){return w*.5}
 function roadWidth(y){return w*(.76-.08*(y/Math.max(1,h)))}
 function roadLaneX(i,y){return roadCenter(y)+(i-1)*roadWidth(y)*.27}
 function scenery(){
