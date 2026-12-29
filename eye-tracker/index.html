@@ -14,7 +14,7 @@ main{position:relative;z-index:2;min-height:100%;height:100%;display:flex;flex-d
 header{text-align:center;text-shadow:0 0 12px #00ff6a}
 h1{margin:0;font-size:clamp(25px,7vw,38px);letter-spacing:.22em;color:#ff3434;text-shadow:0 0 8px #f00,0 0 25px #b00000}
 .sub{font-size:10px;letter-spacing:.28em;color:#69ff9b;margin-top:7px}
-.eye-wrap{width:min(88vw,520px);aspect-ratio:1.45;display:grid;place-items:center;filter:drop-shadow(0 0 20px #f00000aa)}
+.eye-wrap{width:min(88vw,520px);aspect-ratio:1.45;display:grid;place-items:center;filter:drop-shadow(0 0 20px #f00000aa);transform-origin:center;will-change:transform;transition:transform .08s linear}\n#eyelid{opacity:0;transform-box:fill-box;transform-origin:center}\n.blink #eyelid{animation:eyeBlink .18s ease-in-out}\n@keyframes eyeBlink{0%{opacity:0;transform:scaleY(.02)}25%{opacity:1;transform:scaleY(1)}72%{opacity:1;transform:scaleY(1)}100%{opacity:0;transform:scaleY(.02)}}
 svg{width:100%;height:100%;overflow:visible}
 #pupil{transition:transform .07s linear}
 .controls{width:min(100%,420px);display:flex;flex-direction:column;gap:10px;text-align:center}
@@ -31,7 +31,7 @@ video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 <video id="camera" autoplay playsinline muted></video>
 <main>
 <header><h1>RED EYE</h1><div class="sub">FACIAL TRACKING SYSTEM</div></header>
-<div class="eye-wrap" aria-label="Червоне око, яке стежить за рухом голови">
+<div class="eye-wrap" id="eyeGraphic" aria-label="Червоне око, яке стежить за рухом голови">
 <svg viewBox="0 0 600 410" role="img">
 <defs>
  <radialGradient id="sclera" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="#fff0e9"/><stop offset=".58" stop-color="#ff9b91"/><stop offset="1" stop-color="#4b0005"/></radialGradient>
