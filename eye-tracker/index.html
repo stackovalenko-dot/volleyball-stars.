@@ -28,6 +28,15 @@ button{border:1px solid #ff4545;background:#250607;color:#fff;border-radius:14px
 button:disabled{opacity:.55}
 #stop{display:none;background:#071b0d;border-color:#16e66b}
 #status{font-size:12px;color:#9dffbd;min-height:18px;text-shadow:0 0 8px #00ff55}
+#prankStart{border-color:#00ff66;background:#031b0b;color:#9dffbd;box-shadow:0 0 18px #00ff5540}
+#transfer{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:24px;background:#0008;text-align:center}
+.transfer-card{width:min(88vw,390px);padding:26px 20px;border:1px solid #00ff66;border-radius:18px;background:#020b06ed;box-shadow:0 0 30px #00ff5540}
+#transferTitle{color:#8dffad;font-size:clamp(18px,5vw,24px);font-weight:900;letter-spacing:.08em;text-shadow:0 0 12px #00ff66}
+#progressTrack{height:13px;margin:24px 0 12px;border:1px solid #27ff78;border-radius:20px;overflow:hidden;background:#07150c}
+#progressFill{height:100%;width:0%;background:#20ff69;box-shadow:0 0 14px #00ff66}
+#progressText{color:#caffd8;font:700 14px monospace}
+#transferMessage{min-height:42px;margin-top:18px;color:#ff5555;font-weight:900;line-height:1.5}
+#transferClose{display:none;width:100%;margin-top:10px;border-color:#00ff66;background:#06230e}
 .note{font-size:10px;color:#91a99a;line-height:1.45}
 video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
@@ -68,8 +77,18 @@ video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
  <button id="stop">ВИМКНУТИ КАМЕРУ</button>
  <div id="status">Очікування дозволу на камеру</div>
  <div class="note">Відео обробляється на цьому пристрої й не надсилається на сервер. Камера працює лише після твого дозволу.</div>
+ <button id="prankStart" type="button">START • СЕКРЕТНА ОПЕРАЦІЯ</button>
 </section>
 </main>
+<div id="transfer" role="dialog" aria-live="polite">
+ <div class="transfer-card">
+  <div id="transferTitle">ПЕРЕНОСИМО ДАНІ...</div>
+  <div id="progressTrack"><div id="progressFill"></div></div>
+  <div id="progressText">0%</div>
+  <div id="transferMessage"></div>
+  <button id="transferClose" type="button">ЗАКРИТИ</button>
+ </div>
+</div>
 <script type="module">
 import { FilesetResolver, FaceLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
 window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand();
@@ -122,6 +141,15 @@ window.addEventListener('pagehide',stopCamera);
 if(!navigator.mediaDevices?.getUserMedia){start.disabled=true;status.textContent='Цей браузер не підтримує доступ до камери';}
 </script>
 <script>
+const prankStart=document.getElementById('prankStart'),transfer=document.getElementById('transfer'),progressFill=document.getElementById('progressFill'),progressText=document.getElementById('progressText'),transferTitle=document.getElementById('transferTitle'),transferMessage=document.getElementById('transferMessage'),transferClose=document.getElementById('transferClose');
+let prankFrame=0;
+prankStart.addEventListener('click',()=>{
+ cancelAnimationFrame(prankFrame);transfer.style.display='flex';transferTitle.textContent='ПЕРЕНОСИМО ДАНІ...';transferMessage.textContent='';transferClose.style.display='none';progressFill.style.width='0%';progressText.textContent='0%';prankStart.disabled=true;
+ const duration=12000,started=performance.now();
+ function progress(now){const value=Math.min(100,((now-started)/duration)*100);progressFill.style.width=value+'%';progressText.textContent=Math.floor(value)+'%';if(value<100){prankFrame=requestAnimationFrame(progress)}else{transferTitle.textContent='ОПЕРАЦІЮ ЗАВЕРШЕНО';transferMessage.textContent='ХА-ХА! ЦЕ ЖАРТ 😈 ЖОДНІ ДАНІ НЕ ЗБИРАЛИСЯ Й НЕ ПЕРЕДАВАЛИСЯ.';transferClose.style.display='block';prankStart.disabled=false}}
+ prankFrame=requestAnimationFrame(progress);
+});
+transferClose.addEventListener('click',()=>{cancelAnimationFrame(prankFrame);transfer.style.display='none'});
 const c=document.getElementById('matrix'),ctx=c.getContext('2d');let w,h,cols,drops,font=14;
 const chars='アカサタナハマヤラワ012345789ABCDEFGHIJKLMNOPQRSTUVWXYZ<>/{}[]01';
 function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;cols=Math.ceil(w/(font*devicePixelRatio));drops=Array(cols).fill(1);ctx.font=(font*devicePixelRatio)+'px monospace'}
