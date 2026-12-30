@@ -268,20 +268,26 @@ body{display:block;padding:0;overflow:hidden}
   const totalEl=document.getElementById("devLaunches");
   const rowsEl=document.getElementById("devGameRows");
   const status=document.getElementById("devServer");
-  status.textContent="Checking…";
+  // Назви всіх ігор показуються одразу, навіть якщо сервер тимчасово недоступний.
+  const renderRows=(counts={})=>{
+   const total=games.reduce((n,g)=>n+(Number(counts[g[1]])||0),0);
+   totalEl.textContent=total.toLocaleString("uk-UA");
+   rowsEl.innerHTML=games.map(g=>'<div class="dev-row"><span>'+g[0]+'</span><b>'+(Number(counts[g[1]])||0).toLocaleString("uk-UA")+'</b></div>').join("");
+  };
+  renderRows();
+  status.textContent="Перевірка…";
+  status.style.color="";
   try{
    const r=await fetch(api+"/game-stats",{cache:"no-store"});
    if(!r.ok)throw Error("game-stats");
    const data=await r.json();
-   const counts=data.counts||{};
-   const total=games.reduce((n,g)=>n+(Number(counts[g[1]])||0),0);
-   totalEl.textContent=total.toLocaleString("uk-UA");
-   rowsEl.innerHTML=games.map(g=>'<div class="dev-row"><span>'+g[0]+'</span><b>'+(Number(counts[g[1]])||0).toLocaleString("uk-UA")+'</b></div>').join("");
-   status.textContent="ONLINE";status.style.color="#69ff9b";
+   if(!data || !data.counts)throw Error("Немає статистики");
+   renderRows(data.counts);
+   status.textContent="ПРАЦЮЄ";
+   status.style.color="#69ff9b";
   }catch(_){
-   totalEl.textContent="—";
-   rowsEl.innerHTML='<div class="dev-row"><span>Статистика ігор</span><b>НЕДОСТУПНО</b></div>';
-   status.textContent="UNAVAILABLE";status.style.color="#ff6974";
+   status.textContent="НЕМАЄ ЗВ’ЯЗКУ";
+   status.style.color="#ff6974";
   }
  };
  document.getElementById("devClose").addEventListener("click",()=>{document.getElementById("devPanel").hidden=true;document.querySelector("main.wrap").hidden=false;});
