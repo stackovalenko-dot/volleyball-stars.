@@ -136,9 +136,9 @@ function track(){
      const nx=clamp(relX*4.0,-1,1), ny=clamp(relY*4.0,-1,1);
      // Усе око плавно переміщується за положенням обличчя, але ніколи не обертається.
      // Поєднуємо поворот голови (nx/ny) і її положення в кадрі: око вільно слідує за напрямком погляду, але рух лишається обмеженим.
-     const moveX=clamp(nx*48+(cx-.5)*-32,-58,58);
+     const moveX=clamp(-nx*48+(cx-.5)*32,-58,58);
      const moveY=clamp(ny*34+(cy-.5)*-20,-42,42);
-     setPupil(nx*58,ny*31);setEyePosition(moveX,moveY);
+     setPupil(-nx*58,ny*31);setEyePosition(moveX,moveY);
      status.textContent='СИГНАЛ Є • ОКО ПОВТОРЮЄ РУХИ ГОЛОВИ';
     }
    }else status.textContent='Шукаю обличчя… дивись прямо в камеру та додай освітлення';
