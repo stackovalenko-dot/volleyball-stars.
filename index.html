@@ -135,7 +135,7 @@ body{display:block;padding:0;overflow:hidden}
 </div>
 </section>
 </main>
-<section class="dev-panel" id="devPanel" hidden><div class="dev-card"><h2>DEV PANEL</h2><div class="dev-row"><span>Game launches (this device)</span><b id="devLaunches">0</b></div><div id="devGameRows"></div><div class="dev-row"><span>Server check</span><b id="devServer">Checking…</b></div><div class="dev-row"><span>Game Center</span><b>ONLINE</b></div><div class="dev-author">BOT AUTHOR: GHOST</div><button class="dev-close" id="devClose">CLOSE</button></div></section>
+<section class="dev-panel" id="devPanel" hidden><div class="dev-card"><h2>DEV PANEL</h2><div class="dev-row"><span>Game launches (all users)</span><b id="devLaunches">0</b></div><div id="devGameRows"></div><div class="dev-row"><span>Server check</span><b id="devServer">Checking…</b></div><div class="dev-row"><span>Game Center</span><b>ONLINE</b></div><div class="dev-author">BOT AUTHOR: GHOST</div><button class="dev-close" id="devClose">CLOSE</button></div></section>
 <section class="programming-screen" id="programmingScreen" hidden>
 <canvas id="matrixCanvas"></canvas>
 <div class="hacker-atmosphere" aria-hidden="true"><span class="spider spider-one">🕷️</span><span class="spider spider-two">🕸️</span><span class="spider spider-three">🕷️</span><div class="giant-eye"><div class="eye-shape"><div class="eye-iris"><div class="eye-pupil"></div></div></div></div></div>
@@ -254,16 +254,35 @@ body{display:block;padding:0;overflow:hidden}
 (()=>{
  const api="https://cool-bird-0a63.stackovalenko.workers.dev";
  const games=[["Volleyball","volleyball-stars"],["Tetris","tetris"],["Checkers","checkers"],["Survival","survival"],["Street Racer","street-racer"],["Tic-Tac-Toe","tic-tac-toe"]];
- const key="gc_dev_launch_counts_v1";
- const read=()=>{try{return JSON.parse(localStorage.getItem(key)||"{}")}catch(_){return {}}};
- document.querySelectorAll("a.game").forEach(a=>a.addEventListener("click",()=>{const c=read(),id=(a.getAttribute("href")||"").replace(/^\.\//,"").replace(/\/$/,"");c[id]=(Number(c[id])||0)+1;localStorage.setItem(key,JSON.stringify(c));}));
+ document.querySelectorAll("a.game").forEach(a=>a.addEventListener("click",async e=>{
+  e.preventDefault();
+  const href=a.href;
+  const id=(a.getAttribute("href")||"").replace(/^\.\//,"").replace(/\/$/,"");
+  try{
+   const response=await fetch(api+"/game-launch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({game:id}),keepalive:true});
+   if(!response.ok)throw new Error("launch request failed");
+  }catch(error){console.warn("Не вдалося записати запуск гри",error);}
+  window.location.href=href;
+ }));
  window.renderDevPanel=async()=>{
-  const c=read(),total=games.reduce((n,g)=>n+(Number(c[g[1]])||0),0);
-  document.getElementById("devLaunches").textContent=total;
-  document.getElementById("devGameRows").innerHTML=games.map(g=>'<div class="dev-row"><span>'+g[0]+'</span><b>'+(Number(c[g[1]])||0)+'</b></div>').join("");
-  const status=document.getElementById("devServer");status.textContent="Checking…";
-  try{const r=await fetch(api+"/stats",{cache:"no-store"});if(!r.ok)throw Error();await r.json();status.textContent="ONLINE";status.style.color="#69ff9b";}
-  catch(_){status.textContent="UNAVAILABLE";status.style.color="#ff6974";}
+  const totalEl=document.getElementById("devLaunches");
+  const rowsEl=document.getElementById("devGameRows");
+  const status=document.getElementById("devServer");
+  status.textContent="Checking…";
+  try{
+   const r=await fetch(api+"/game-stats",{cache:"no-store"});
+   if(!r.ok)throw Error("game-stats");
+   const data=await r.json();
+   const counts=data.counts||{};
+   const total=games.reduce((n,g)=>n+(Number(counts[g[1]])||0),0);
+   totalEl.textContent=total.toLocaleString("uk-UA");
+   rowsEl.innerHTML=games.map(g=>'<div class="dev-row"><span>'+g[0]+'</span><b>'+(Number(counts[g[1]])||0).toLocaleString("uk-UA")+'</b></div>').join("");
+   status.textContent="ONLINE";status.style.color="#69ff9b";
+  }catch(_){
+   totalEl.textContent="—";
+   rowsEl.innerHTML='<div class="dev-row"><span>Статистика ігор</span><b>UNAVAILABLE</b></div>';
+   status.textContent="UNAVAILABLE";status.style.color="#ff6974";
+  }
  };
  document.getElementById("devClose").addEventListener("click",()=>{document.getElementById("devPanel").hidden=true;document.querySelector("main.wrap").hidden=false;});
  let taps=0,timer;
