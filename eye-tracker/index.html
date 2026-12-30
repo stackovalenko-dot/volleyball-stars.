@@ -97,7 +97,7 @@ let stream=null, landmarker=null, running=false, lastVideoTime=-1, smoothX=0, sm
 function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
 function setPupil(x,y){smoothX+=(x-smoothX)*.22;smoothY+=(y-smoothY)*.22;pupil.setAttribute('transform',`translate(${smoothX} ${smoothY})`)}
 function setEyePosition(x,y){smoothEyeX+=(x-smoothEyeX)*.18;smoothEyeY+=(y-smoothEyeY)*.18;eyeGraphic.style.transform=`translate3d(${smoothEyeX.toFixed(1)}px,${smoothEyeY.toFixed(1)}px,0)`}
-function scheduleBlink(){clearTimeout(blinkTimer);if(!running)return;blinkTimer=setTimeout(()=>{eyeGraphic.classList.remove('blink');void eyeGraphic.offsetWidth;eyeGraphic.classList.add('blink');setTimeout(()=>eyeGraphic.classList.remove('blink'),220);scheduleBlink()},2500+Math.random()*3000)}
+function scheduleBlink(){clearTimeout(blinkTimer);blinkTimer=setTimeout(()=>{eyeGraphic.classList.remove('blink');void eyeGraphic.offsetWidth;eyeGraphic.classList.add('blink');setTimeout(()=>eyeGraphic.classList.remove('blink'),220);scheduleBlink()},2500+Math.random()*3000)}
 async function startCamera(){
  start.disabled=true;status.textContent='Запускаю камеру…';
  try{
@@ -147,10 +147,10 @@ function track(){
  requestAnimationFrame(track);
 }
 function stopCamera(){
- running=false;clearTimeout(blinkTimer);eyeGraphic.classList.remove('blink');if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
+ running=false;eyeGraphic.classList.remove('blink');if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
  start.style.display='block';start.disabled=false;stop.style.display='none';status.textContent='Камеру вимкнено';setPupil(0,0);setEyePosition(0,0);
 }
-start.addEventListener('click',startCamera);stop.addEventListener('click',stopCamera);
+start.addEventListener('click',startCamera);stop.addEventListener('click',stopCamera);scheduleBlink();
 window.addEventListener('pagehide',stopCamera);
 if(!navigator.mediaDevices?.getUserMedia){start.disabled=true;status.textContent='Цей браузер не підтримує доступ до камери';}
 </script>
