@@ -135,7 +135,7 @@ body{display:block;padding:0;overflow:hidden}
 </div>
 </section>
 </main>
-<section class="dev-panel" id="devPanel" hidden><div class="dev-card"><h2>DEV PANEL</h2><div class="dev-row"><span>Game launches</span><b id="devLaunches">0</b></div><div id="devGameRows"></div><div class="dev-row"><span>Server check</span><b id="devServer">Checking…</b></div><div class="dev-row"><span>Game Center</span><b>ONLINE</b></div><div class="dev-author">BOT AUTHOR: GHOST</div><button class="dev-close" id="devClose">CLOSE</button></div></section>
+<section class="dev-panel" id="devPanel" hidden><div class="dev-card"><h2>DEV PANEL</h2><div class="dev-row"><span>Game launches (this device)</span><b id="devLaunches">0</b></div><div id="devGameRows"></div><div class="dev-row"><span>Server check</span><b id="devServer">Checking…</b></div><div class="dev-row"><span>Game Center</span><b>ONLINE</b></div><div class="dev-author">BOT AUTHOR: GHOST</div><button class="dev-close" id="devClose">CLOSE</button></div></section>
 <section class="programming-screen" id="programmingScreen" hidden>
 <canvas id="matrixCanvas"></canvas>
 <div class="hacker-atmosphere" aria-hidden="true"><span class="spider spider-one">🕷️</span><span class="spider spider-two">🕸️</span><span class="spider spider-three">🕷️</span><div class="giant-eye"><div class="eye-shape"><div class="eye-iris"><div class="eye-pupil"></div></div></div></div></div>
@@ -268,7 +268,7 @@ body{display:block;padding:0;overflow:hidden}
  document.getElementById("devClose").addEventListener("click",()=>{document.getElementById("devPanel").hidden=true;document.querySelector("main.wrap").hidden=false;});
  let taps=0,timer;
  document.addEventListener("click",e=>{
-  if(e.target!==document.body)return;
+  if(e.target!==document.body&&e.target!==document.documentElement&&e.target!==document.querySelector("main.wrap"))return;
   taps++;clearTimeout(timer);timer=setTimeout(()=>taps=0,2200);
   if(taps>=10){
    taps=0;clearTimeout(timer);window.devPanelRequested=true;
