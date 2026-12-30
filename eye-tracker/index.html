@@ -96,7 +96,7 @@ const video=document.getElementById('camera'), start=document.getElementById('st
 let stream=null, landmarker=null, running=false, lastVideoTime=-1, smoothX=0, smoothY=0, smoothEyeX=0, smoothEyeY=0, blinkTimer=null;
 function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
 function setPupil(x,y){smoothX+=(x-smoothX)*.22;smoothY+=(y-smoothY)*.22;pupil.setAttribute('transform',`translate(${smoothX} ${smoothY})`)}
-function setEyePosition(x,y){smoothEyeX+=(x-smoothEyeX)*.12;smoothEyeY+=(y-smoothEyeY)*.12;eyeGraphic.style.transform=`translate3d(${smoothEyeX.toFixed(1)}px,${smoothEyeY.toFixed(1)}px,0)`}
+function setEyePosition(x,y){smoothEyeX+=(x-smoothEyeX)*.18;smoothEyeY+=(y-smoothEyeY)*.18;eyeGraphic.style.transform=`translate3d(${smoothEyeX.toFixed(1)}px,${smoothEyeY.toFixed(1)}px,0)`}
 function scheduleBlink(){clearTimeout(blinkTimer);if(!running)return;blinkTimer=setTimeout(()=>{eyeGraphic.classList.remove('blink');void eyeGraphic.offsetWidth;eyeGraphic.classList.add('blink');setTimeout(()=>eyeGraphic.classList.remove('blink'),220);scheduleBlink()},2500+Math.random()*3000)}
 async function startCamera(){
  start.disabled=true;status.textContent='Запускаю камеру…';
@@ -135,8 +135,9 @@ function track(){
      const relY=((p.x-cx)*vx+(p.y-cy)*vy)/span;
      const nx=clamp(relX*4.0,-1,1), ny=clamp(relY*4.0,-1,1);
      // Усе око плавно переміщується за положенням обличчя, але ніколи не обертається.
-     const moveX=clamp((cx-.5)*-82,-38,38);
-     const moveY=clamp((cy-.5)*-48,-22,22);
+     // Поєднуємо поворот голови (nx/ny) і її положення в кадрі: око вільно слідує за напрямком погляду, але рух лишається обмеженим.
+     const moveX=clamp(nx*48+(cx-.5)*-32,-58,58);
+     const moveY=clamp(ny*34+(cy-.5)*-20,-42,42);
      setPupil(nx*58,ny*31);setEyePosition(moveX,moveY);
      status.textContent='СИГНАЛ Є • ОКО ПОВТОРЮЄ РУХИ ГОЛОВИ';
     }
