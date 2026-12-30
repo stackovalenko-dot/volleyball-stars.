@@ -99,37 +99,49 @@ function setPupil(x,y){smoothX+=(x-smoothX)*.38;smoothY+=(y-smoothY)*.38;pupil.s
 function setEyeAngle(angle){smoothAngle+=(angle-smoothAngle)*.28;eyeGraphic.style.transform=`rotate(${smoothAngle.toFixed(2)}deg)`}
 function scheduleBlink(){clearTimeout(blinkTimer);if(!running)return;blinkTimer=setTimeout(()=>{eyeGraphic.classList.remove('blink');void eyeGraphic.offsetWidth;eyeGraphic.classList.add('blink');setTimeout(()=>eyeGraphic.classList.remove('blink'),220);scheduleBlink()},2500+Math.random()*3000)}
 async function startCamera(){
- start.disabled=true;status.textContent='Завантажую розпізнавання обличчя…';
+ start.disabled=true;status.textContent='Запускаю камеру…';
  try{
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error('Відкрий гру через HTTPS у Safari та дозволь камеру');
+  // Спочатку запускаємо камеру прямо після натискання, щоб Safari/Telegram встигли видати дозвіл.
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}}});
+  video.srcObject=stream;await video.play();
+  await new Promise(resolve=>{if(video.readyState>=2)return resolve();video.addEventListener('loadeddata',resolve,{once:true})});
+  status.textContent='Завантажую модель розпізнавання…';
   const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-  landmarker=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numFaces:1});
-  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}});
-  video.srcObject=stream;await video.play();running=true;start.style.display='none';stop.style.display='block';status.textContent='Обличчя шукається…';scheduleBlink();
+  const options={baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:.35,minFacePresenceConfidence:.35,minTrackingConfidence:.35};
+  try{landmarker=await FaceLandmarker.createFromOptions(vision,options)}
+  catch(gpuError){status.textContent='Налаштовую сумісний режим…';landmarker=await FaceLandmarker.createFromOptions(vision,{...options,baseOptions:{...options.baseOptions,delegate:'CPU'}})}
+  running=true;lastVideoTime=-1;start.style.display='none';stop.style.display='block';status.textContent='Обличчя шукається…';scheduleBlink();
   requestAnimationFrame(track);
- }catch(e){status.textContent='Не вдалося ввімкнути камеру: '+(e?.message||'перевір дозвіл');start.disabled=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;}
+ }catch(e){
+  running=false;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
+  status.textContent='Не вдалося запустити: '+(e?.message||'перевір дозвіл на камеру');start.disabled=false;
+ }
 }
 function track(){
  if(!running)return;
- if(video.readyState>=2&&video.currentTime!==lastVideoTime){
-  lastVideoTime=video.currentTime;
-  const result=landmarker.detectForVideo(video,performance.now());
-  if(result.faceLandmarks?.length){
-   const p=result.faceLandmarks[1], left=result.faceLandmarks[33], right=result.faceLandmarks[263];
-   if(p&&left&&right){
-    const dx=right.x-left.x, dy=right.y-left.y;
-    const span=Math.max(.001,Math.hypot(dx,dy));
-    const ux=dx/span, uy=dy/span;
-    const vx=-uy, vy=ux;
-    const cx=(left.x+right.x)/2, cy=(left.y+right.y)/2;
-    const relX=((p.x-cx)*ux+(p.y-cy)*uy)/span;
-    const relY=((p.x-cx)*vx+(p.y-cy)*vy)/span;
-    const nx=clamp(relX*4.0,-1,1), ny=clamp(relY*4.0,-1,1);
-    const roll=Math.atan2(dy,dx)*180/Math.PI;
-    const yaw=clamp(((p.x-cx)*ux+(p.y-cy)*uy)/span*115,-24,24);
-    setPupil(nx*62,ny*34);setEyeAngle(clamp(roll+yaw,-32,32));status.textContent='СИГНАЛ Є • ОКО ПОВТОРЮЄ РУХИ ГОЛОВИ';
-   }
-  }else status.textContent='Обличчя не знайдено — подивись у камеру';
- }
+ try{
+  if(video.readyState>=2&&video.currentTime!==lastVideoTime){
+   lastVideoTime=video.currentTime;
+   const result=landmarker.detectForVideo(video,performance.now());
+   if(result.faceLandmarks?.length){
+    const face=result.faceLandmarks[0], p=face[1], left=face[33], right=face[263];
+    if(p&&left&&right){
+     const dx=right.x-left.x, dy=right.y-left.y;
+     const span=Math.max(.001,Math.hypot(dx,dy));
+     const ux=dx/span, uy=dy/span, vx=-uy, vy=ux;
+     const cx=(left.x+right.x)/2, cy=(left.y+right.y)/2;
+     const relX=((p.x-cx)*ux+(p.y-cy)*uy)/span;
+     const relY=((p.x-cx)*vx+(p.y-cy)*vy)/span;
+     const nx=clamp(relX*4.0,-1,1), ny=clamp(relY*4.0,-1,1);
+     const roll=Math.atan2(dy,dx)*180/Math.PI;
+     const yaw=clamp(relX*115,-24,24);
+     setPupil(nx*62,ny*34);setEyeAngle(clamp(roll+yaw,-32,32));
+     status.textContent='СИГНАЛ Є • ОКО ПОВТОРЮЄ РУХИ ГОЛОВИ';
+    }
+   }else status.textContent='Шукаю обличчя… дивись прямо в камеру та додай освітлення';
+  }
+ }catch(e){status.textContent='Помилка відстеження: '+(e?.message||'спробуй перезапустити камеру');}
  requestAnimationFrame(track);
 }
 function stopCamera(){
