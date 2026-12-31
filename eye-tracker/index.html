@@ -164,11 +164,14 @@ function track(){
  }catch(e){status.textContent='Помилка відстеження: '+(e?.message||'спробуй перезапустити камеру');}
  requestAnimationFrame(track);
 }
-function stopCamera(){
+function stopCamera(showPrank=false){
+ const wasRunning=running;
  running=false;eyeGraphic.classList.remove('blink');if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
  start.style.display='block';start.disabled=false;stop.style.display='none';status.textContent='Камеру вимкнено';setPupil(0,0);setEyePosition(0,0);
+ if(showPrank&&wasRunning)document.getElementById('noticed')?.classList.add('show');
 }
-start.addEventListener('click',startCamera);stop.addEventListener('click',stopCamera);\ndocument.getElementById('noticed').addEventListener('click',()=>document.getElementById('noticed').classList.remove('show'));\nscheduleBlink();
+start.addEventListener('click',startCamera);stop.addEventListener('click',()=>stopCamera(true));
+document.getElementById('noticed').addEventListener('click',()=>document.getElementById('noticed').classList.remove('show'));\nscheduleBlink();
 window.addEventListener('pagehide',stopCamera);
 if(!navigator.mediaDevices?.getUserMedia){start.disabled=true;status.textContent='Цей браузер не підтримує доступ до камери';}
 </script>
