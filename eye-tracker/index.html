@@ -42,15 +42,13 @@ video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 
 #noticed{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:#000;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;overflow:hidden}
 #noticed.show{display:flex}
-#noticed .notice-code{position:absolute;left:12px;top:0;width:calc(100% - 24px);color:#ff2525;font:900 11px/1.55 ui-monospace,monospace;text-align:left;white-space:pre;opacity:.95;text-shadow:0 0 7px currentColor;filter:blur(.15px);animation:codeFall 14s linear infinite}
-#noticed .notice-code span{display:block;height:17px}
-#noticed .notice-code .green{color:#20ff68;text-shadow:0 0 8px #0f6}
-#noticed .notice-code .red{color:#ff2525;text-shadow:0 0 8px #f00}
+#noticed .notice-code{position:absolute;left:12px;top:12px;width:calc(100% - 24px);height:calc(100% - 24px);overflow:hidden;color:#ff2525;font:900 11px/1.55 ui-monospace,monospace;text-align:left;white-space:pre-wrap;opacity:.96;text-shadow:0 0 7px #f00;filter:blur(.1px);pointer-events:none}
+#noticed .notice-code span{display:block;min-height:17px;color:#ff2525;text-shadow:0 0 7px #f00}
 #noticed .notice-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;transform:translateY(-3vh)}
 #noticed .notice-eye{width:104px;height:62px;filter:drop-shadow(0 0 7px #fff)}
 #noticed .notice-label{font-size:clamp(22px,6vw,30px);font-weight:500;letter-spacing:.02em;color:#f5f5f5}
 #noticed .notice-dismiss{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 24px);font-size:11px;color:#777;letter-spacing:1px}
-@keyframes codeFall{from{transform:translateY(-100%)}to{transform:translateY(100vh)}}
+
 </style>
 </head>
 <body>
@@ -94,7 +92,7 @@ video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 </main>
 
 <div id="noticed" role="dialog" aria-label="Жарт: вас помітили" aria-modal="true">
- <div class="notice-code"><span class="green">SYSTEM WATCH / BOOT SEQUENCE</span><span class="green">CAMERA SESSION CLOSED</span><span class="green">SIGNAL DETECTED</span><span class="red">USER IDENTIFIED</span><span class="red">ACCESS LOG: OK</span><span class="red">TRACKING: STOPPED</span><span class="red">STATUS: LOCKED</span><span class="red">RESTART REQUIRED</span><span class="red">FRAME BUFFER: CLEAR</span><span class="red">SECURITY CHECK: RUNNING</span><span class="red">DEVICE LINK: ACTIVE</span><span class="red">SESSION TOKEN: VALID</span><span class="red">MONITORING CHANNEL: OPEN</span><span class="red">REMOTE SIGNAL: NONE</span><span class="red">LOCAL PROCESS: ACTIVE</span><span class="red">EYE MODULE: STANDBY</span><span class="red">MEMORY CHECK: COMPLETE</span><span class="red">CONNECTION STATE: IDLE</span><span class="red">WARNING: UNKNOWN EVENT</span><span class="red">TRACE ROUTE: 01-7F-A9</span><span class="red">PACKET STREAM: 0x4A 0x19 0xFF</span><span class="red">NODE STATUS: ONLINE</span><span class="red">AUTH CHECK: PASSED</span><span class="red">SYSTEM WATCH</span><span class="red">CAMERA SESSION CLOSED</span><span class="red">SIGNAL DETECTED</span><span class="red">USER IDENTIFIED</span><span class="red">ACCESS LOG: OK</span><span class="red">TRACKING: STOPPED</span><span class="red">STATUS: LOCKED</span><span class="red">RESTART REQUIRED</span><span class="red">FRAME BUFFER: CLEAR</span><span class="red">SECURITY CHECK: RUNNING</span><span class="red">DEVICE LINK: ACTIVE</span><span class="red">SESSION TOKEN: VALID</span><span class="red">MONITORING CHANNEL: OPEN</span><span class="red">REMOTE SIGNAL: NONE</span><span class="red">LOCAL PROCESS: ACTIVE</span><span class="red">EYE MODULE: STANDBY</span><span class="red">MEMORY CHECK: COMPLETE</span><span class="red">CONNECTION STATE: IDLE</span><span class="red">WARNING: UNKNOWN EVENT</span><span class="red">TRACE ROUTE: 01-7F-A9</span><span class="red">PACKET STREAM: 0x4A 0x19 0xFF</span><span class="red">NODE STATUS: ONLINE</span><span class="red">AUTH CHECK: PASSED</span><span class="red">END OF LOG</span></div>
+ <div class="notice-code" id="noticeCode"></div>
  <div class="notice-center">
   <svg class="notice-eye" viewBox="0 0 120 70" aria-hidden="true"><path d="M4 35 Q60 -12 116 35 Q60 82 4 35Z" fill="#353535" stroke="#eee" stroke-width="2.5"/><circle cx="60" cy="35" r="18" fill="#050505" stroke="#eee" stroke-width="2"/><circle cx="60" cy="35" r="5" fill="#fff"/></svg>
   <div class="notice-label">ВАС ЗАМЕТИЛИ</div>
@@ -172,9 +170,33 @@ function stopCamera(showPrank=false){
  const wasRunning=running;
  running=false;eyeGraphic.classList.remove('blink');if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
  start.style.display='block';start.disabled=false;stop.style.display='none';status.textContent='Камеру вимкнено';setPupil(0,0);setEyePosition(0,0);
- if(showPrank&&wasRunning)document.getElementById('noticed')?.classList.add('show');
+ if(showPrank&&wasRunning){document.getElementById('noticed')?.classList.add('show');startCodeWriting();}
 }
 start.addEventListener('click',startCamera);stop.addEventListener('click',()=>stopCamera(true));
+const noticeCode=document.getElementById('noticeCode');
+const codeLines=[
+'SYSTEM WATCH / BOOT SEQUENCE','CAMERA SESSION CLOSED','SIGNAL DETECTED','USER IDENTIFIED',
+'ACCESS LOG: OK','TRACKING: STOPPED','STATUS: LOCKED','RESTART REQUIRED','FRAME BUFFER: CLEAR',
+'SECURITY CHECK: RUNNING','DEVICE LINK: ACTIVE','SESSION TOKEN: VALID','MONITORING CHANNEL: OPEN',
+'REMOTE SIGNAL: NONE','LOCAL PROCESS: ACTIVE','EYE MODULE: STANDBY','MEMORY CHECK: COMPLETE',
+'CONNECTION STATE: IDLE','WARNING: UNKNOWN EVENT','TRACE ROUTE: 01-7F-A9','PACKET STREAM: 0x4A 0x19 0xFF',
+'NODE STATUS: ONLINE','AUTH CHECK: PASSED','SYSTEM WATCH','CAMERA SESSION CLOSED','SIGNAL DETECTED',
+'USER IDENTIFIED','ACCESS LOG: OK','TRACKING: STOPPED','STATUS: LOCKED','RESTART REQUIRED',
+'FRAME BUFFER: CLEAR','SECURITY CHECK: RUNNING','DEVICE LINK: ACTIVE','SESSION TOKEN: VALID',
+'MONITORING CHANNEL: OPEN','REMOTE SIGNAL: NONE','LOCAL PROCESS: ACTIVE','EYE MODULE: STANDBY',
+'MEMORY CHECK: COMPLETE','CONNECTION STATE: IDLE','WARNING: UNKNOWN EVENT','TRACE ROUTE: 01-7F-A9',
+'PACKET STREAM: 0x4A 0x19 0xFF','NODE STATUS: ONLINE','AUTH CHECK: PASSED'
+];
+let codeIndex=0,codeTimer=null;
+function startCodeWriting(){
+ clearInterval(codeTimer);noticeCode.textContent='';codeIndex=0;
+ codeTimer=setInterval(()=>{
+  const line=document.createElement('span');line.textContent=codeLines[codeIndex%codeLines.length];
+  noticeCode.appendChild(line);codeIndex++;
+  if(noticeCode.scrollHeight>noticeCode.clientHeight)noticeCode.removeChild(noticeCode.firstElementChild);
+ },180);
+}
+
 // Екран жарту залишається до перезавантаження сторінки; навігацію браузера не блокуємо.
 scheduleBlink();
 window.addEventListener('pagehide',stopCamera);
