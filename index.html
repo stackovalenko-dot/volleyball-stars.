@@ -80,7 +80,7 @@ body{display:block;padding:0;overflow:hidden}
 @media(max-height:650px){.brand{font-size:9px}.hero{margin:5px 0 7px;padding:7px}.art{font-size:24px}.title{font-size:24px}.desc{font-size:11px}.main-panels{margin:6px auto;gap:8px}.panel-choice{min-height:105px}.panel-icon{font-size:34px}.panel-choice strong{font-size:15px}.panel-choice small{font-size:9px}}
 
 .dev-panel{position:fixed;inset:0;z-index:20;background:#050505;color:#f5f5f5;padding:22px 16px;overflow:auto;font-family:ui-monospace,monospace}.dev-card{width:min(100%,560px);margin:5vh auto;padding:22px;border:1px solid #b51d2a;border-radius:16px;background:#10090a;box-shadow:0 0 28px #d0002230}.dev-panel h2{margin:0 0 18px;color:#ff3948;letter-spacing:3px;text-align:center}.dev-row{display:flex;justify-content:space-between;gap:12px;padding:13px 2px;border-bottom:1px solid #ffffff20;font-size:14px}.dev-row b{color:#ff6974;text-align:right}.dev-close{display:block;width:100%;margin-top:20px;padding:13px;border:1px solid #b51d2a;border-radius:10px;background:#210b0e;color:#fff;font-weight:800}.dev-author{text-align:center;margin-top:18px;color:#ff6974;letter-spacing:2px;font-size:12px}
-.dev-wallpaper{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;margin:18px auto 0;border-radius:10px;}
+.dev-wallpaper{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;image-rendering:auto;margin:18px auto 0;border-radius:10px;}
 @media(max-width:480px){.dev-wallpaper{max-height:none;width:100%;margin-top:14px}}
 
 </style>
@@ -138,7 +138,7 @@ body{display:block;padding:0;overflow:hidden}
 </div>
 </section>
 </main>
-<section class="dev-panel" id="devPanel" hidden><div class="dev-card"><h2>ПАНЕЛЬ АДМІНІСТРАТОРА</h2><div class="dev-row"><span>Усього запусків ігор (усі користувачі)</span><b id="devLaunches">0</b></div><div id="devGameRows"></div><div class="dev-row"><span>Стан сервера</span><b id="devServer">Перевірка…</b></div><div class="dev-row"><span>Game Center</span><b>У МЕРЕЖІ</b></div><div class="dev-author">АВТОР БОТА: GHOST</div><img class="dev-wallpaper" src="./admin-panel-wallpaper.svg" alt="Зелені ASCII-символи та аніме-ілюстрація"><button class="dev-close" id="devClose">ЗАКРИТИ</button></div></section>
+<section class="dev-panel" id="devPanel" hidden><div class="dev-card"><h2>ПАНЕЛЬ АДМІНІСТРАТОРА</h2><div class="dev-row"><span>Усього запусків ігор (усі користувачі)</span><b id="devLaunches">0</b></div><div id="devGameRows"></div><div class="dev-row"><span>Стан сервера</span><b id="devServer">Перевірка…</b></div><div class="dev-row"><span>Game Center</span><b>У МЕРЕЖІ</b></div><div class="dev-author">АВТОР БОТА: GHOST</div><img class="dev-wallpaper" src="./admin-panel-wallpaper.jpg?v=3" alt="Зелені ASCII-символи та аніме-ілюстрація"><button class="dev-close" id="devClose">ЗАКРИТИ</button></div></section>
 <section class="programming-screen" id="programmingScreen" hidden>
 <canvas id="matrixCanvas"></canvas>
 <div class="hacker-atmosphere" aria-hidden="true"><span class="spider spider-one">🕷️</span><span class="spider spider-two">🕸️</span><span class="spider spider-three">🕷️</span><div class="giant-eye"><div class="eye-shape"><div class="eye-iris"><div class="eye-pupil"></div></div></div></div></div>
