@@ -49,7 +49,8 @@
 .program-subtitle{font-size:11px;letter-spacing:4px;color:#a5d8b2;margin:0 0 38px}
 .program-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;width:min(100%,620px)}
 .program-card{min-height:170px;padding:20px 12px;border:1px solid #39ff7766;border-radius:17px;background:#03140ddd;color:#baffc9;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;box-shadow:0 0 20px #00ff4c18;backdrop-filter:blur(5px)}
-.program-card span{font-size:42px}.program-card strong{font-size:17px;letter-spacing:2px}.program-card small{font-size:11px;color:#9ac7a5}
+.program-card span{font-size:42px}
+.program-card.error-card{border-color:#ff465a88;background:linear-gradient(145deg,#2a080df2,#100508f2);box-shadow:0 0 22px #ff1b3525}.program-card.error-card strong{color:#ff6978}.program-card strong{font-size:17px;letter-spacing:2px}.program-card small{font-size:11px;color:#9ac7a5}
 .system-footer{margin-top:38px;color:#4fa96b;font-size:10px;letter-spacing:2px}
 @keyframes blink{to{opacity:0}}
 @media(max-width:480px){.main-panels{gap:9px}.panel-choice{min-height:155px;border-radius:17px}.panel-choice small{font-size:10px}.program-grid{gap:9px}.program-card{min-height:145px;padding:14px 8px}.program-card strong{font-size:14px}.giant-eye{top:18%;right:3%;opacity:.48}}
@@ -229,6 +230,7 @@ body{display:block;padding:0;overflow:hidden}
 <div class="program-grid">
 <a class="program-card" href="./eye-tracker/"><span>👁️</span><strong>RED EYE</strong><small>Око стежить за рухом голови</small></a>
 <a class="program-card" href="./red-spider/"><span>🕷️</span><strong>RED SPIDER</strong><small>Керуй павуком дотиком</small></a>
+<a class="program-card error-card" href="./error-prank/"><span>🚨</span><strong>ERROR</strong><small>Фальшиві системні помилки</small></a>
 
 </div>
 <div class="system-footer">CONNECTION ESTABLISHED • ENCRYPTED SESSION</div>
