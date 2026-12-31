@@ -171,7 +171,8 @@ function stopCamera(showPrank=false){
  if(showPrank&&wasRunning)document.getElementById('noticed')?.classList.add('show');
 }
 start.addEventListener('click',startCamera);stop.addEventListener('click',()=>stopCamera(true));
-document.getElementById('noticed').addEventListener('click',()=>document.getElementById('noticed').classList.remove('show'));\nscheduleBlink();
+document.getElementById('noticed').addEventListener('click',()=>document.getElementById('noticed').classList.remove('show'));
+scheduleBlink();
 window.addEventListener('pagehide',stopCamera);
 if(!navigator.mediaDevices?.getUserMedia){start.disabled=true;status.textContent='Цей браузер не підтримує доступ до камери';}
 </script>
