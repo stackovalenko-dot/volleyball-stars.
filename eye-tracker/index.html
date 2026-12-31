@@ -39,6 +39,15 @@ button:disabled{opacity:.55}
 #transferClose{display:none;width:100%;margin-top:10px;border-color:#00ff66;background:#06230e}
 .note{font-size:10px;color:#91a99a;line-height:1.45}
 video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+
+#noticed{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;background:#000;color:#fff;font-family:system-ui,-apple-system,sans-serif;text-align:center;overflow:hidden}
+#noticed.show{display:flex}
+#noticed .notice-code{position:absolute;left:-5px;top:27%;width:58%;color:#ed2535;font:900 12px/1.35 ui-monospace,monospace;text-align:left;white-space:pre;opacity:.8;text-shadow:0 0 7px #f00;filter:blur(.7px);animation:noticeFlicker .13s infinite alternate}
+#noticed .notice-center{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:12px;transform:translateY(-3vh)}
+#noticed .notice-eye{width:104px;height:62px;filter:drop-shadow(0 0 7px #fff)}
+#noticed .notice-label{font-size:clamp(22px,6vw,30px);font-weight:500;letter-spacing:.02em;color:#f5f5f5}
+#noticed .notice-dismiss{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 24px);font-size:11px;color:#777;letter-spacing:1px}
+@keyframes noticeFlicker{from{opacity:.55}to{opacity:.95}}
 </style>
 </head>
 <body>
@@ -80,7 +89,16 @@ video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
  <button id="prankStart" type="button">START • СЕКРЕТНА ОПЕРАЦІЯ</button>
 </section>
 </main>
-<div id="transfer" role="dialog" aria-live="polite">
+
+<div id="noticed" role="dialog" aria-label="Жарт: вас помітили" aria-modal="true">
+ <div class="notice-code">SYSTEM WATCH\nCAMERA SESSION CLOSED\nSIGNAL DETECTED\nUSER IDENTIFIED\nACCESS LOG: OK\nTRACKING: STOPPED</div>
+ <div class="notice-center">
+  <svg class="notice-eye" viewBox="0 0 120 70" aria-hidden="true"><path d="M4 35 Q60 -12 116 35 Q60 82 4 35Z" fill="#353535" stroke="#eee" stroke-width="2.5"/><circle cx="60" cy="35" r="18" fill="#050505" stroke="#eee" stroke-width="2"/><circle cx="60" cy="35" r="5" fill="#fff"/></svg>
+  <div class="notice-label">ВАС ЗАМЕТИЛИ</div>
+ </div>
+ <div class="notice-dismiss">НАТИСНІТЬ, ЩОБ ПРОДОВЖИТИ</div>
+</div>
+\n<div id="transfer" role="dialog" aria-live="polite">
  <div class="transfer-card">
   <div id="transferTitle">ПЕРЕНОСИМО ДАНІ...</div>
   <div id="progressTrack"><div id="progressFill"></div></div>
@@ -150,7 +168,7 @@ function stopCamera(){
  running=false;eyeGraphic.classList.remove('blink');if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;
  start.style.display='block';start.disabled=false;stop.style.display='none';status.textContent='Камеру вимкнено';setPupil(0,0);setEyePosition(0,0);
 }
-start.addEventListener('click',startCamera);stop.addEventListener('click',stopCamera);scheduleBlink();
+start.addEventListener('click',startCamera);stop.addEventListener('click',stopCamera);\ndocument.getElementById('noticed').addEventListener('click',()=>document.getElementById('noticed').classList.remove('show'));\nscheduleBlink();
 window.addEventListener('pagehide',stopCamera);
 if(!navigator.mediaDevices?.getUserMedia){start.disabled=true;status.textContent='Цей браузер не підтримує доступ до камери';}
 </script>
