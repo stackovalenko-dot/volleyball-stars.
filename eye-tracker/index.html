@@ -110,7 +110,13 @@ video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
 </div>
 <script type="module">
 let FilesetResolver, FaceLandmarker;
-window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand();
+window.Telegram?.WebApp?.ready();
+window.Telegram?.WebApp?.expand();
+try{
+ if(window.Telegram?.WebApp?.isVersionAtLeast?.('8.0')&&window.Telegram?.WebApp?.requestFullscreen){
+  window.Telegram.WebApp.requestFullscreen();
+ }
+}catch(e){}
 const video=document.getElementById('camera'), start=document.getElementById('start'), stop=document.getElementById('stop'), status=document.getElementById('status'), pupil=document.getElementById('pupil'), eyeGraphic=document.getElementById('eyeGraphic');
 let stream=null, landmarker=null, running=false, lastVideoTime=-1, smoothX=0, smoothY=0, smoothEyeX=0, smoothEyeY=0, blinkTimer=null;
 function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
