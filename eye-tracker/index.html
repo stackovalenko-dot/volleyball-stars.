@@ -98,7 +98,8 @@ video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
  </div>
  <div class="notice-dismiss">НАТИСНІТЬ, ЩОБ ПРОДОВЖИТИ</div>
 </div>
-\n<div id="transfer" role="dialog" aria-live="polite">
+
+<div id="transfer" role="dialog" aria-live="polite">
  <div class="transfer-card">
   <div id="transferTitle">ПЕРЕНОСИМО ДАНІ...</div>
   <div id="progressTrack"><div id="progressFill"></div></div>
@@ -108,7 +109,7 @@ video{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
  </div>
 </div>
 <script type="module">
-import { FilesetResolver, FaceLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
+let FilesetResolver, FaceLandmarker;
 window.Telegram?.WebApp?.ready();window.Telegram?.WebApp?.expand();
 const video=document.getElementById('camera'), start=document.getElementById('start'), stop=document.getElementById('stop'), status=document.getElementById('status'), pupil=document.getElementById('pupil'), eyeGraphic=document.getElementById('eyeGraphic');
 let stream=null, landmarker=null, running=false, lastVideoTime=-1, smoothX=0, smoothY=0, smoothEyeX=0, smoothEyeY=0, blinkTimer=null;
@@ -125,6 +126,7 @@ async function startCamera(){
   video.srcObject=stream;await video.play();
   await new Promise(resolve=>{if(video.readyState>=2)return resolve();video.addEventListener('loadeddata',resolve,{once:true})});
   status.textContent='Завантажую модель розпізнавання…';
+  if(!FilesetResolver){status.textContent='Завантажую систему розпізнавання…';({FilesetResolver,FaceLandmarker}=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm'));}
   const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
   const options={baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numFaces:1,minFaceDetectionConfidence:.35,minFacePresenceConfidence:.35,minTrackingConfidence:.35};
   try{landmarker=await FaceLandmarker.createFromOptions(vision,options)}
