@@ -63,7 +63,7 @@ button{border:0;cursor:pointer;font:600 12px Manrope;letter-spacing:.12em;text-t
 </main>
 <script>
 const gate=document.getElementById('gate'),gift=document.getElementById('gift'),age=document.getElementById('age'),hint=document.getElementById('hint'),env=document.getElementById('env'),note=document.getElementById('note'),tap=document.getElementById('tap');
-document.getElementById('enter').addEventListener('click',()=>{if(age.value.trim()==='16'){gate.style.display='none';gift.style.display='block';petals(9)}else{hint.textContent='Спробуй ще раз ♡';age.focus()}});
+document.getElementById('enter').addEventListener('click',()=>{if(age.value.trim()==='16'){gate.style.display='none';gift.style.display='block';petals(9);startMusic()}else{hint.textContent='Спробуй ще раз ♡';age.focus()}});
 age.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('enter').click()});
 let opened=false;function openLetter(){if(opened)return;opened=true;env.classList.add('open');tap.textContent='З ЛЮБОВ’Ю ДЛЯ ТЕБЕ';setTimeout(()=>{note.style.display='block';petals(34);note.scrollIntoView({behavior:'smooth',block:'nearest'})},850)}
 env.addEventListener('click',openLetter);env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLetter()}});
