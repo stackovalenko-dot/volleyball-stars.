@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9e8ed"><title>Для Соні ♡</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
+:root{--rose:#bd667b;--deep:#784653;--ink:#593d46;--paper:#fffaf8}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;color:var(--ink);font-family:Manrope,system-ui,sans-serif;background:radial-gradient(ellipse at 15% 12%,#fff 0,transparent 36%),radial-gradient(ellipse at 90% 80%,#f3d8df 0,transparent 38%),linear-gradient(135deg,#f9e9ed,#f7e2e4 52%,#fdf4ee);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:14px;border:1px solid #ffffff9c;border-radius:24px;pointer-events:none}
+main{min-height:100svh;display:grid;place-items:center;padding:42px 24px;position:relative;z-index:1}.panel{width:min(100%,490px);text-align:center;animation:rise .9s ease both}
+.kicker{font-size:10px;letter-spacing:.32em;text-transform:uppercase;color:#a87882}.brand{font:500 clamp(42px,12vw,66px)/1.05 'Cormorant Garamond',serif;margin:17px 0 12px;color:#855261}.sub{font-size:13px;line-height:1.8;color:#92747b;max-width:310px;margin:0 auto 28px}
+input{width:min(100%,280px);border:1px solid #e7c5cd;background:#fff9f8;border-radius:30px;padding:15px 18px;text-align:center;font:500 15px Manrope;color:var(--ink);outline:none;box-shadow:0 8px 25px #9e657012}input:focus{border-color:#bd8290}
+button{border:0;cursor:pointer;font:600 12px Manrope;letter-spacing:.12em;text-transform:uppercase;color:white;background:linear-gradient(135deg,#c47b8b,#a85870);padding:15px 28px;border-radius:30px;box-shadow:0 9px 22px #a95f7133;transition:.25s}button:active{transform:scale(.97)}button:hover{filter:brightness(1.04);transform:translateY(-2px)}.hint{height:20px;font-size:11px;color:#a75b70;margin-top:12px}
+#gift{display:none}.smallline{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#a87882;margin-bottom:8px}.headline{font:500 clamp(39px,10vw,56px)/1.05 'Cormorant Garamond',serif;color:#855261;margin:0 0 12px}.intro{font-size:13px;color:#92747b;margin:0 0 28px}
+.envelope-wrap{width:260px;height:184px;margin:0 auto 20px;position:relative;perspective:900px;cursor:pointer;filter:drop-shadow(0 16px 20px #92536325)}
+.envelope{position:absolute;inset:25px 0 0;background:#d99aa6;border-radius:5px 5px 12px 12px;overflow:visible}
+.envelope:before,.envelope:after{content:"";position:absolute;bottom:0;width:0;height:0;border-style:solid;z-index:3}
+.envelope:before{left:0;border-width:0 130px 93px 0;border-color:transparent transparent #e7b2ba transparent}
+.envelope:after{right:0;border-width:0 0 93px 130px;border-color:transparent transparent #d18a99 transparent}
+.flap{position:absolute;left:0;top:0;width:0;height:0;border-left:130px solid transparent;border-right:130px solid transparent;border-top:91px solid #edc2c7;transform-origin:top;transition:transform 1s ease;z-index:5}
+.seal{position:absolute;z-index:6;left:50%;top:57px;transform:translateX(-50%);width:39px;height:39px;border-radius:50%;background:#a94f68;color:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 3px 8px #8a3c552e;transition:opacity .3s}
+.letter{position:absolute;left:15px;right:15px;bottom:8px;height:145px;background:#fffaf7;border-radius:5px;z-index:2;transition:transform 1s ease,bottom 1s ease;display:grid;place-items:center;color:#a35d70;font:500 24px 'Cormorant Garamond',serif}
+.open .flap{transform:rotateX(180deg);z-index:1}.open .seal{opacity:0}.open .letter{transform:translateY(-100px);bottom:0}
+.tap{font-size:11px;color:#a27d85;letter-spacing:.1em}
+.note{display:none;background:#fffaf8dd;border:1px solid #fff;border-radius:18px;padding:25px 23px;margin:26px auto 0;max-width:410px;box-shadow:0 16px 45px #9c5d6b14;animation:rise 1s ease both}
+.note h2{font:500 32px 'Cormorant Garamond',serif;color:#9d5a6d;margin:0 0 14px}.note p{font:14px/1.95 Manrope;color:#765a62;margin:0 0 12px}.signature{font:italic 21px 'Cormorant Garamond',serif;color:#ad6579;margin-top:15px}
+.music{position:fixed;right:26px;top:26px;z-index:5;border:1px solid #fff9;background:#fff9;color:#925766;border-radius:24px;padding:10px 14px;font-size:10px;letter-spacing:.08em;box-shadow:0 5px 20px #8b536018}
+.petal{position:fixed;top:-30px;z-index:2;pointer-events:none;animation:fall linear forwards;opacity:.8}
+.foot{margin-top:26px;font-size:10px;letter-spacing:.16em;color:#ad8a91}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}@keyframes fall{to{transform:translate3d(var(--drift),110svh,0) rotate(540deg);opacity:0}}
+@media(max-width:390px){main{padding:58px 20px 34px}.music{top:23px;right:22px}.note{padding:22px 18px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head>
+<body>
+<button class="music" id="music" type="button" aria-label="Увімкнути музику">♫ Увімкнути музику</button>
+<main>
+<section class="panel" id="gate">
+<div class="kicker">маленький подарунок для тебе</div>
+<div class="brand">Для Соні <span style="font-size:.55em">♡</span></div>
+<p class="sub">Тут дещо особливе. Відповідай на маленьке запитання, щоб відкрити сюрприз.</p>
+<input id="age" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="Скільки тобі років?" aria-label="Скільки тобі років?">
+<div style="margin-top:15px"><button id="enter">Відкрити подарунок</button></div><div class="hint" id="hint"></div>
+<div class="foot">З ТЕПЛОМ І НЕЖНІСТЮ ♡</div>
+</section>
+<section class="panel" id="gift">
+<div class="smallline">для тебе, Соню</div><h1 class="headline">Є дещо від мене…</h1><p class="intro">Натисни на листівку, щоб відкрити її ♡</p>
+<div class="envelope-wrap" id="env" role="button" tabindex="0" aria-label="Відкрити листівку">
+<div class="envelope"><div class="letter">Для тебе, Соню ♡</div><div class="flap"></div><div class="seal">♡</div></div>
+</div>
+<div class="tap" id="tap">НАТИСНИ, ЩОБ ВІДКРИТИ</div>
+<article class="note" id="note">
+<h2>Соню, ти особлива ♡</h2>
+<p>Я хочу, щоб ти знала одну річ: я дуже сильно тебе люблю. Ти для мене особлива людина, і я неймовірно радий, що ти є в моєму житті.</p>
+<p>Ти в мене найкраща, найкрасивіша і найчарівніша. Мені подобається твоя посмішка, твій характер і просто те, що ти — це ти.</p>
+<p>Я хочу, щоб ти якомога частіше посміхалася, ніколи не сумувала і завжди пам'ятала, наскільки ти особлива.</p>
+<p>Можливо, цих слів недостатньо, щоб передати все, що я відчуваю, але я справді дуже тебе ціную.</p>
+<p><strong>Ти неймовірна, Соню. ❤️🌷</strong></p>
+<div class="signature">Від мене — з любов'ю</div>
+</article>
+<div class="foot">ТИ ЗАСЛУГОВУЄШ НА ВСЕ НАЙКРАЩЕ ♡</div>
+</section>
+</main>
+<script>
+const gate=document.getElementById('gate'),gift=document.getElementById('gift'),age=document.getElementById('age'),hint=document.getElementById('hint'),env=document.getElementById('env'),note=document.getElementById('note'),tap=document.getElementById('tap');
+document.getElementById('enter').addEventListener('click',()=>{if(age.value.trim()==='16'){gate.style.display='none';gift.style.display='block';petals(9)}else{hint.textContent='Спробуй ще раз ♡';age.focus()}});
+age.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('enter').click()});
+let opened=false;function openLetter(){if(opened)return;opened=true;env.classList.add('open');tap.textContent='З ЛЮБОВ’Ю ДЛЯ ТЕБЕ';setTimeout(()=>{note.style.display='block';petals(34);note.scrollIntoView({behavior:'smooth',block:'nearest'})},850)}
+env.addEventListener('click',openLetter);env.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLetter()}});
+function petals(n){const symbols=['♥','✿','❀','♡','🌸'];for(let i=0;i<n;i++){const p=document.createElement('span');p.className='petal';p.textContent=symbols[Math.floor(Math.random()*symbols.length)];p.style.left=Math.random()*100+'vw';p.style.fontSize=(12+Math.random()*18)+'px';p.style.color=['#c7798b','#d99ba7','#b65e78','#e0a8b0'][Math.floor(Math.random()*4)];p.style.setProperty('--drift',(Math.random()*160-80)+'px');p.style.animationDuration=(5+Math.random()*6)+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),12000)}}
+let audio=null,playing=false,timer=null;
+function startMusic(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=audio||new AC();audio.resume();playing=true;document.getElementById('music').textContent='♫ Музика грає';const notes=[261.63,329.63,392,493.88,392,329.63,293.66,349.23,440,523.25,440,349.23];let i=0;function play(){if(!playing)return;const t=audio.currentTime;const f=notes[i%notes.length];const osc=audio.createOscillator(),gain=audio.createGain();const filter=audio.createBiquadFilter();osc.type='sine';osc.frequency.value=f;filter.type='lowpass';filter.frequency.value=1800;gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.055,t+.035);gain.gain.exponentialRampToValueAtTime(.0001,t+1.25);osc.connect(filter);filter.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+1.3);const bass=audio.createOscillator(),bg=audio.createGain();bass.type='triangle';bass.frequency.value=f/2;bg.gain.setValueAtTime(.0001,t);bg.gain.exponentialRampToValueAtTime(.012,t+.06);bg.gain.exponentialRampToValueAtTime(.0001,t+1.5);bass.connect(bg);bg.connect(audio.destination);bass.start(t);bass.stop(t+1.55);i++;timer=setTimeout(play,620)}play()}
+document.getElementById('music').addEventListener('click',()=>{if(!playing){startMusic()}else{playing=false;clearTimeout(timer);document.getElementById('music').textContent='♫ Увімкнути музику'}});
+</script></body></html>
