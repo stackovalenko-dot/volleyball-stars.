@@ -3,78 +3,60 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050505">
-<title>RED SIGNAL</title>
+<meta name="theme-color" content="#080808">
+<title>START</title>
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050505;color:#eee;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-body{min-height:100svh}
-#rain{position:fixed;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
-.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;isolation:isolate}
-.menu{z-index:2;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
-.brand{font-size:clamp(25px,7vw,42px);font-weight:900;letter-spacing:.28em;color:#f4f4f4;text-shadow:0 0 12px #f22,0 0 32px #900}
-.subtitle{font:11px ui-monospace,monospace;letter-spacing:.3em;color:#a7a7a7}
-.start{margin-top:22px;min-width:190px;padding:17px 36px;border:1px solid #ff3030;border-radius:5px;background:linear-gradient(180deg,#2a0808,#100303);color:#fff;font-size:16px;font-weight:850;letter-spacing:.22em;box-shadow:0 0 18px #e0000055,inset 0 0 16px #e0000020;cursor:pointer;transition:transform .15s,box-shadow .15s}
-.start:active{transform:scale(.96);box-shadow:0 0 30px #f00}
-.footer{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);left:0;right:0;text-align:center;color:#555;font:10px ui-monospace,monospace;letter-spacing:.12em}
-#reveal{display:none;z-index:3;background:radial-gradient(ellipse at center,#190303 0%,#050000 62%,#000 100%)}
-#reveal.show{display:flex;animation:appear .5s ease-out}
-@keyframes appear{from{opacity:0}to{opacity:1}}
-.code{position:absolute;left:10px;top:8px;width:min(45vw,420px);height:calc(100% - 16px);overflow:hidden;color:#ff2929;font:700 11px/1.65 ui-monospace,monospace;text-shadow:0 0 8px #f00;white-space:pre-wrap;overflow-wrap:anywhere;opacity:.85;pointer-events:none}
-.center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center}
-.eye{width:min(82vw,520px);height:auto;filter:drop-shadow(0 0 12px #f00) drop-shadow(0 0 28px #800);animation:eyePulse 2.4s ease-in-out infinite}
-@keyframes eyePulse{0%,100%{filter:drop-shadow(0 0 10px #f00) drop-shadow(0 0 20px #800)}50%{filter:drop-shadow(0 0 20px #f33) drop-shadow(0 0 42px #c00)}}
-.notice{font-size:clamp(25px,7vw,42px);font-weight:900;letter-spacing:.12em;color:#f2f2f2;text-shadow:0 0 10px #f00,0 0 26px #900;animation:flicker 3s infinite}
-@keyframes flicker{0%,94%,98%,100%{opacity:1}95%,97%{opacity:.35}}
+html,body{margin:0;min-height:100%;background:#080808;color:#eee;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100svh;display:grid;place-items:center;overflow:hidden}
+.screen{width:min(92vw,520px);text-align:center;padding:28px;position:relative;z-index:2}
+h1{font-size:clamp(24px,6vw,34px);font-weight:500;letter-spacing:5px;margin:0 0 34px;color:#ddd}
+button{border:1px solid #777;background:#e8e8e8;color:#111;border-radius:5px;padding:15px 58px;font-size:17px;letter-spacing:3px;cursor:pointer;transition:.2s}
+button:active{transform:scale(.97)}
+button:hover{background:white}
+#loading{display:none;margin:30px auto 0;width:min(300px,80vw)}
+.track{height:5px;background:#292929;border-radius:10px;overflow:hidden;margin-top:14px}
+#bar{height:100%;width:0;background:#eee;transition:width .08s linear}
+#percent{font-size:14px;letter-spacing:3px;color:#aaa}
+#reveal{display:none;position:fixed;inset:0;background:#000;z-index:5;align-items:center;justify-content:center;flex-direction:column;padding:18px}
+.eye{width:min(72vw,420px);height:auto;overflow:visible}
+.eyeText{font-size:clamp(34px,9vw,78px);font-weight:400;letter-spacing:1px;color:#e7e7e7;text-align:center;white-space:nowrap;margin-top:30px}
+#code{position:fixed;z-index:6;top:0;left:8px;width:190px;height:100vh;overflow:hidden;pointer-events:none;color:#e32727;font:12px/1.55 monospace;opacity:.85;text-shadow:0 0 7px #a00;white-space:pre-wrap}
+@media(max-width:420px){.eyeText{font-size:9vw}.eye{width:82vw}}
 </style>
 </head>
 <body>
-<canvas id="rain"></canvas>
-<section class="screen" id="menu">
- <div class="menu">
-  <div class="brand">RED SIGNAL</div>
-  <div class="subtitle">SYSTEM INTERFACE // 01</div>
-  <button class="start" id="start">START</button>
- </div>
- <div class="footer">TAP TO CONTINUE</div>
+<main class="screen" id="menu">
+<h1>WELCOME</h1>
+<button id="start">START</button>
+<div id="loading"><div id="percent">ЗАВАНТАЖЕННЯ 0%</div><div class="track"><div id="bar"></div></div></div>
+</main>
+<section id="reveal" aria-live="polite">
+<svg class="eye" viewBox="0 0 520 190" role="img" aria-label="Око">
+<path d="M18 95 Q260 -75 502 95 Q260 265 18 95Z" fill="#171717" stroke="#dedede" stroke-width="8"/>
+<path d="M38 95 Q260 -53 482 95 Q260 243 38 95Z" fill="#777" stroke="#111" stroke-width="5"/>
+<circle cx="260" cy="95" r="88" fill="#171717" stroke="#dedede" stroke-width="9"/>
+<circle cx="260" cy="95" r="76" fill="#090909" stroke="#333" stroke-width="3"/>
+<circle cx="260" cy="95" r="13" fill="#eee"/>
+</svg>
+<div class="eyeText">ВАС ЗАМЕТИЛИ</div>
 </section>
-<section class="screen" id="reveal" aria-live="polite">
- <div class="code" id="code"></div>
- <div class="center">
-  <svg class="eye" viewBox="0 0 600 410" role="img" aria-label="Червоне око">
-   <defs>
-    <radialGradient id="sclera" cx="50%" cy="50%" r="65%"><stop offset="0" stop-color="#fff0e9"/><stop offset=".58" stop-color="#ff9b91"/><stop offset="1" stop-color="#4b0005"/></radialGradient>
-    <radialGradient id="iris" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#160000"/><stop offset=".25" stop-color="#ff1c1c"/><stop offset=".62" stop-color="#a00008"/><stop offset="1" stop-color="#260006"/></radialGradient>
-    <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    <clipPath id="eyeClip"><path d="M35 205 Q300 -10 565 205 Q300 420 35 205Z"/></clipPath>
-   </defs>
-   <path d="M22 205 Q300 -32 578 205 Q300 442 22 205Z" fill="#300004" stroke="#ff2424" stroke-width="13" filter="url(#glow)"/>
-   <g clip-path="url(#eyeClip)">
-    <path d="M35 205 Q300 -10 565 205 Q300 420 35 205Z" fill="url(#sclera)"/>
-    <circle cx="300" cy="205" r="103" fill="url(#iris)" stroke="#ff2424" stroke-width="8"/>
-    <circle cx="300" cy="205" r="69" fill="#5c0008" stroke="#ff6464" stroke-width="5" stroke-dasharray="4 7"/>
-    <circle cx="300" cy="205" r="42" fill="#080000"/>
-    <ellipse cx="270" cy="169" rx="20" ry="12" fill="#fff" opacity=".75"/>
-    <circle cx="330" cy="239" r="7" fill="#ff7777" opacity=".8"/>
-    <path d="M40 205 Q300 -5 560 205" fill="none" stroke="#7a0008" stroke-width="8" opacity=".8"/>
-    <path d="M40 205 Q300 415 560 205" fill="none" stroke="#7a0008" stroke-width="8" opacity=".8"/>
-   </g>
-   <path d="M22 205 Q300 -32 578 205" fill="none" stroke="#ff5555" stroke-width="5"/>
-   <path d="M22 205 Q300 442 578 205" fill="none" stroke="#ff5555" stroke-width="5"/>
-  </svg>
-  <div class="notice">ВАС ЗАМЕТИЛИ</div>
- </div>
-</section>
+<div id="code" aria-hidden="true"></div>
 <script>
-const canvas=document.getElementById('rain'),ctx=canvas.getContext('2d');
-let width,height,columns,drops;const chars='01アカサタナハマヤラワABCDEFGHIJKLMNOPQRSTUVWXYZ{}[]<>/\\';
-function resize(){const dpr=Math.min(devicePixelRatio||1,2);width=canvas.width=innerWidth*dpr;height=canvas.height=innerHeight*dpr;canvas.style.width=innerWidth+'px';canvas.style.height=innerHeight+'px';ctx.font=(14*dpr)+'px monospace';columns=Math.ceil(width/(14*dpr));drops=Array(columns).fill(1)}
-function draw(){const dpr=Math.min(devicePixelRatio||1,2);ctx.fillStyle='rgba(0,0,0,.12)';ctx.fillRect(0,0,width,height);ctx.fillStyle='#00ff45';ctx.shadowColor='#00ff45';ctx.shadowBlur=7;for(let i=0;i<drops.length;i++){ctx.fillText(chars[(Math.random()*chars.length)|0],i*14*dpr,drops[i]*14*dpr);if(drops[i]*14*dpr>height&&Math.random()>.975)drops[i]=0;drops[i]++}ctx.shadowBlur=0;requestAnimationFrame(draw)}
-resize();addEventListener('resize',resize);draw();
-const start=document.getElementById('start'),menu=document.getElementById('menu'),reveal=document.getElementById('reveal'),code=document.getElementById('code');
-const lines=['SYSTEM WATCH: ACTIVE','SIGNAL DETECTED','EYE MODULE: ONLINE','USER OBSERVED','TRACE: 0x4A 0x19 FF','MONITORING: ACTIVE','ACCESS LOG: OK','VISUAL CONTACT: CONFIRMED','NODE STATUS: ONLINE','SESSION: OPEN','RED SIGNAL // RED SIGNAL'];
-let index=0,timer;
-start.addEventListener('click',()=>{menu.style.display='none';reveal.classList.add('show');timer=setInterval(()=>{const line=document.createElement('div');line.textContent=lines[index++%lines.length];code.appendChild(line);if(code.children.length>90)code.firstElementChild.remove()},125)});
+const start=document.getElementById('start'), loading=document.getElementById('loading'), bar=document.getElementById('bar'), percent=document.getElementById('percent'), reveal=document.getElementById('reveal'), code=document.getElementById('code');
+start.addEventListener('click',()=>{
+ start.disabled=true; loading.style.display='block';
+ let n=0;
+ const timer=setInterval(()=>{
+  n=Math.min(100,n+2); bar.style.width=n+'%'; percent.textContent='ЗАВАНТАЖЕННЯ '+n+'%';
+  if(n>=100){clearInterval(timer);document.getElementById('menu').style.display='none';reveal.style.display='flex';beginCode();}
+ },75);
+});
+function beginCode(){
+ const lines=['01001000 01000101 01001100 01001100 01001111','ACCESS: WATCHING','SIGNAL_FOUND = TRUE','0xA7 0x19 0xFF 0x02','TRACE://LOCAL_NODE','SYSTEM_CHECK... OK','01010110 01001001 01000100 01000101 01001111'];
+ let i=0;
+ setInterval(()=>{code.textContent+=lines[i%lines.length]+'\n';i++;if(code.textContent.length>1800)code.textContent=code.textContent.slice(-1200);},190);
+}
 </script>
 </body>
 </html>
